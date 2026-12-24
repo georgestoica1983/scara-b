@@ -299,20 +299,60 @@ function daune(b, st, t, m = 1) { let n = b + (st.nervi || 0) * m; if (st.molesi
 function aparare(b) { let n = b + (C.st.reflexe || 0); if (C.st.racit > 0) n *= .75; return Math.max(0, Math.floor(n)); }
 const vii = () => C.en.filter(e => e.hp > 0), are = r => S.rel.includes(r);
 function pune(st, k, n) { st[k] = (st[k] || 0) + n; if (!st[k]) delete st[k]; }
+/* ---------- Mișcare ----------
+   Regulile se aplică pe loc; doar imaginea așteaptă până ajunge lovitura (INT, în milisecunde). */
+let INT = 0, FEL = '';
+const LINISTE = matchMedia('(prefers-reduced-motion: reduce)'), fara = () => RAPID || LINISTE.matches;
+const la = (ms, f) => { if (RAPID) return; const L = C, t = () => { if (L === C && $('.fight')) f(); }; ms > 0 ? setTimeout(t, ms) : t(); };
+const elem = cine => cine === 'eu' ? $('.er') : cine.el;
+function strat() { const z = $('.fight'); if (!z) return null; let s = z.querySelector('.strat'); if (!s) { s = document.createElement('div'); s.className = 'strat'; z.append(s); } return s; }
+function centru(el, sus = .5) { const z = $('.fight').getBoundingClientRect(), a = (el.querySelector('.spr') || el).getBoundingClientRect(); return [a.left - z.left + a.width / 2, a.top - z.top + a.height * sus, a.width, a.height]; }
+const CHEI_ST = Object.fromEntries(Object.entries(STARI).map(([k, v]) => [v[0], k]));
 function pluteste(cine, t, col = '#fff', i = 0) {
-  if (RAPID) return; const el = cine === 'eu' ? $('.er') : cine.el; if (!el) return;
-  setTimeout(() => { if (!el.isConnected) return; const d = document.createElement('div'); d.className = 'fl'; d.textContent = t; d.style.cssText = `color:${col};left:${50 + (i % 3 - 1) * 16}%;top:34%`; el.append(d); setTimeout(() => d.remove(), 950); }, i * 110);
+  la(INT + i * 110, () => {
+    const el = elem(cine), z = strat(); if (!el || !z) return; const [x, y, w] = centru(el, .32), d = document.createElement('div'), ic = CHEI_ST[t] || (t === 'Blocat' ? 'bloc' : ''), n = /^-\d/.test(t) ? +t.slice(1) : 0;
+    d.className = 'fl'; d.innerHTML = (ic ? simb(ic) : '') + t; d.style.cssText = `color:${col};left:${Math.max(50, Math.min(z.clientWidth - 50, x + (i % 3 - 1) * Math.min(38, w * .16)))}px;top:${y}px${n ? `;font-size:${Math.min(72, 38 + n)}px` : ''}`; z.append(d); setTimeout(() => d.remove(), 950);
+  });
 }
 // tăietură pictată peste țintă
 function fx(el, tip = '') {
   if (RAPID || !el) return; const d = document.createElement('div'); d.className = 'fx ' + tip; d.style.setProperty('--r', rnd(-35, 35) + 'deg');
   d.innerHTML = '<svg viewBox="0 0 100 100"><path d="M4 96Q58 66 97 3Q78 62 4 96Z" fill="#fff4d0"/><path d="M4 96Q66 74 97 3Q86 72 4 96Z" fill="#e8502a"/></svg>'; el.append(d); setTimeout(() => d.remove(), 380);
 }
-const anim = (el, c, ms = 440) => { if (!el || RAPID) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); };
+const anim = (el, c, ms = 440) => { if (!el || RAPID) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); clearTimeout(el['t_' + c]); el['t_' + c] = setTimeout(() => el.classList.remove(c), ms); };
+const CUL = { papuc: '#e0505a', sacosa: '#e9dcc0', borcan: '#8fc48a', cartof: '#c98a42', colet: '#e8b36b', stea: '#ffc62e', patent: '#b8c4c2', fulger: '#c8f4ff', bula: '#d0a8f0', nota: '#ffd23c', foaie: '#fff8e8', stampila: '#e0402e', rosie: '#e8402a', pepene: '#f0505a', picatura: '#8ad0f0', bomba: '#f0ece0', caramida: '#c86a4a', moneda: '#ffd23c', mic: '#a8502a', nor: '#e0a8d8', receptor: '#e0402e' };
+function stropi(x, y, col, n = 7) {
+  const z = strat(); if (!z || fara()) return;
+  for (let i = 0; i < n; i++) { const d = document.createElement('i'), a = Math.random() * 6.28, q = rnd(26, 74), m = rnd(6, 13); d.className = 'strop'; d.style.cssText = `left:${x}px;top:${y}px;width:${m}px;height:${m}px;background:${col}`; z.append(d); d.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * q}px,${Math.sin(a) * q - 14}px)`, opacity: 1, offset: .55 }, { transform: `translate(${Math.cos(a) * q * 1.2}px,${Math.sin(a) * q + 26}px) scale(.3)`, opacity: 0 }], { duration: rnd(320, 480), easing: 'ease-out' }).onfinish = () => d.remove(); }
+}
+function arunca(ce, deLa, spre, dupa = 0, dur = 250) {
+  if (fara() || !deLa || !spre) return;
+  la(dupa, () => {
+    const z = strat(); if (!z || !deLa.isConnected || !spre.isConnected) return; const [x0, y0] = centru(deLa, .4), [x1, y1] = centru(spre, .45), d = document.createElement('i'), k = ZBOR.indexOf(ce), sus = Math.min(70, Math.abs(x1 - x0) * .16, Math.max(8, Math.min(y0, y1) - 46)), s = Math.sign(x1 - x0) || 1, drept = ce === 'fulger' || ce === 'nota', rot = drept || ce === 'bula' ? 0 : 420 * s;
+    d.className = 'zb'; d.style.backgroundPosition = `${k % 6 * 20}% ${Math.floor(k / 6) / (Math.ceil(ZBOR.length / 6) - 1) * 100}%`; z.append(d);
+    const pasi = Array.from({ length: 7 }, (_, i) => { const t = i / 6; return { transform: `translate(${x0 + (x1 - x0) * t}px,${y0 + (y1 - y0) * t - (drept ? 0 : sus * 4 * t * (1 - t))}px) rotate(${drept && ce === 'fulger' ? -60 * s : rot * t}deg) scale(${.7 + .4 * t})` }; });
+    d.animate(pasi, { duration: dur, easing: 'linear' }).onfinish = () => { d.remove(); stropi(x1, y1, CUL[ce] || '#fff'); };
+  });
+}
+// se trage înapoi, lovește, revine; lovitura ajunge la 40% din durată
+function sare(el, dir, dur = 470, dist = 0) {
+  const s = el?.querySelector('.spr'); if (!s || RAPID) return; const w = s.offsetWidth, d = Math.min(150, dist || w * .3) * dir;
+  if (fara()) return anim(el, 'sar', dur);
+  s.animate([{ transform: 'none' }, { transform: `translateX(${-dir * w * .09}px) rotate(${-dir * 5}deg) scale(1.03,.96)`, offset: .2, easing: 'cubic-bezier(.5,0,.9,.4)' }, { transform: `translateX(${d}px) rotate(${dir * 4}deg) scale(1.05,.98)`, offset: .4 }, { transform: `translateX(${d * .92}px) rotate(${dir * 2}deg)`, offset: .62, easing: 'ease-in-out' }, { transform: 'none' }], { duration: dur });
+  setTimeout(() => anim(el, 'sar', dur * .52), dur * .2);
+}
+function recul(el, dir, n = 5) {
+  if (!el || RAPID) return; anim(el, 'lov', 400); const s = el.querySelector('.spr'); if (!s || fara()) return; const k = dir * Math.min(46, 12 + n * 1.3), g = dir * Math.min(13, 3 + n * .35);
+  s.animate([{ transform: 'none', filter: 'brightness(2.4)' }, { transform: `translateX(${k}px) rotate(${g}deg) scale(.96,1.02)`, filter: 'brightness(1.5)', offset: .22, easing: 'ease-out' }, { transform: `translateX(${-k * .16}px) rotate(${-g * .2}deg)`, filter: 'none', offset: .68 }, { transform: 'none', filter: 'none' }], { duration: 400 });
+}
+const gest = (el, tare) => { const s = el?.querySelector('.spr'); if (s && !fara()) s.animate([{ transform: 'none' }, { transform: 'scale(1.05,.93)', offset: .25 }, { transform: `translateY(${tare ? -20 : -12}px) scale(.97,1.06)`, offset: .55 }, { transform: 'scale(1.02,.98)', offset: .82 }, { transform: 'none' }], { duration: tare ? 480 : 360, easing: 'ease-out' }); };
+// ce aruncă fiecare carte sau mutare; restul lovesc de aproape
+const ZB_CARTE = { papuc: 'papuc', sacosacap: 'sacosa', rastoarna: 'sacosa', muraturi: 'borcan', predica: 'bula', cartofi: 'cartof', colet: 'colet', fragil: 'colet', expres: 'colet', bacsis: 'moneda', recenzie: 'stea', claxon: 'nota', patent: 'patent', scurt: 'fulger', curent: 'fulger', scantei: 'fulger', cablu: 'fulger', fulger: 'fulger' };
+const ZB_INAMIC = { bormasina: { praf: 'caramida' }, costel: { refren: 'nota' }, smecher: { bas: 'nota' }, vecina: { galeata: 'picatura', reclama: 'foaie' }, controlor: { pv: 'foaie' }, admin: { stampila: 'stampila', chitante: 'foaie', restante: 'foaie', caldura: 'picatura' }, antena: { zapping: 'fulger', fulger: 'fulger', telenovela: 'nota' }, porumbel: { bomba: 'bomba' }, lift: { blocaj: 'fulger' }, gratar: { fum: 'mic' }, parfumuri: { pufaie: 'nor' }, tonomat: { sapte: 'moneda', lamai: 'moneda', inghite: 'moneda' }, groapa: { crapa: 'caramida', tasneste: 'picatura' }, tramvai: { scantei: 'fulger', bilete: 'foaie' }, regina: { cantar: 'moneda', rosii: 'rosie', pepene: 'pepene', ultim: 'rosie' }, dosar: { taie: 'foaie' }, functionara: { copie: 'foaie', urm: 'stampila' }, xerox: { blocaj: 'foaie', fata: 'foaie' }, platforma: { chitanta: 'foaie' }, director: { telefon: 'receptor', vise: 'foaie', comisie: 'foaie' }, registratura: { stampile: 'stampila' } };
 function raneste(e, n, i = 0, direct) { // n final
   if (e.hp <= 0) return; let r = n;
-  if (!direct) { const a = Math.min(e.blk, n); e.blk -= a; r -= a; if (!r) { pluteste(e, 'Blocat', '#9cc4f2', i); SUN.bloc(); return; } }
-  e.hp = Math.max(0, e.hp - r); S.stat.daune += r; pluteste(e, '-' + r, direct ? '#5cf0a0' : '#ffd23c', i); if (!direct) { SUN.lov(); anim(e.el, 'lov', 400); setTimeout(() => fx(e.el), i * 110); }
+  if (!direct) { const a = Math.min(e.blk, n); e.blk -= a; r -= a; if (!r) { pluteste(e, 'Blocat', '#9cc4f2', i); la(INT + i * 110, () => { SUN.bloc(); anim(e.el, 'scut', 300); }); return; } }
+  e.hp = Math.max(0, e.hp - r); S.stat.daune += r; pluteste(e, '-' + r, direct ? '#5cf0a0' : '#ffd23c', i); if (!direct) { const aproape = FEL !== 'arunca'; la(INT + i * 110, () => { SUN.lov(); recul(e.el, 1, r); if (aproape) fx(e.el); if (r > 17) anim($('.stage'), 'zgudui', 320); }); }
   if (e.hp <= 0) { S.stat.dobor++; vazut('i', e.id); if (C.st.radio && e.st.barfa) vii().forEach(x => { pune(x.st, 'barfa', e.st.barfa); pluteste(x, 'Bârfă', '#e0b0ff', 1); }); return; }
   if (e.id === 'lift' && !e.treaz) { e.treaz = 1; e.int = 'porneste'; }
   if (INAMICI[e.id].seq2 && !e.faza && e.hp <= e.max / 2) { e.faza = 1; e.int = 'sedinta'; e.k = -1; }
@@ -320,20 +360,20 @@ function raneste(e, n, i = 0, direct) { // n final
 function taie(n) { // inamicul lovește jucătorul; întoarce viața pierdută
   const a = Math.min(C.blk, n); C.blk -= a; let r = n - a;
   if (r > 0 && C.st.paza) { pune(C.st, 'paza', -1); pluteste('eu', 'Am un văr!', '#ffd23c'); return; }
-  if (!r) { pluteste('eu', 'Blocat', '#9cc4f2'); SUN.bloc(); return; }
+  if (!r) { pluteste('eu', 'Blocat', '#9cc4f2'); SUN.bloc(); anim($('.er'), 'scut', 300); return; }
   if (r <= 5 && are('telefon')) r = 1;
-  S.hp = Math.max(0, S.hp - r); pluteste('eu', '-' + r, '#ff8a7a'); if (are('pres') && !C.pres) { C.pres = 1; C.blk += 9; pluteste('eu', '+9', '#9cc4f2', 1); } SUN.lov(); anim($('.er'), 'lov', 400); fx($('.er'), 'rau'); if (r > 9) anim($('.fight'), 'zgudui', 320);
+  S.hp = Math.max(0, S.hp - r); pluteste('eu', '-' + r, '#ff8a7a'); if (are('pres') && !C.pres) { C.pres = 1; C.blk += 9; pluteste('eu', '+9', '#9cc4f2', 1); } SUN.lov(); recul($('.er'), -1, r); if (FEL !== 'arunca') fx($('.er'), 'rau'); if (r > 9) anim($('.fight'), 'zgudui', 320);
 }
 function trage(n) {
   while (n-- > 0 && C.mana.length < 10) { if (!C.tras.length) { if (!C.dec.length) break; C.tras = amesteca(C.dec); C.dec = []; } C.mana.push(C.tras.pop()); }
 }
 function ctx(c, t, x) {
-  const v = c ? val(c) : [], G = {
+  const v = c ? val(c) : [], zb = c && ZB_CARTE[c.id], zboara = (e, i = 0) => { if (zb && !RAPID) arunca(zb, $('.er'), e.el, INT - 250 + i * 110); }, G = {
     v, t, x, jucate: C.jucate, vii,
-    hit(b, ori = 1, m = 1) { const plus = C.primul && are('batator') ? 8 : 0; if (c) C.primul = 0; for (let i = 0; i < ori; i++) raneste(t, daune(b + (i ? 0 : plus), C.st, t.st, m), i); },
-    all(b, i = 0) { const plus = C.primul && are('batator') ? 8 : 0; C.primul = 0; vii().forEach(e => raneste(e, daune(b + plus, C.st, e.st), i)); },
-    fix: n => raneste(t, n), blk: b => G.blkFix(aparare(b)), blkFix: n => { C.blk += n; pluteste('eu', '+' + n, '#9cc4f2'); SUN.bloc(); },
-    stE(e, k, n, brut) { if (e.hp <= 0) return; if (k === 'barfa' && !brut) n += C.st.viral || 0; pune(e.st, k, n); pluteste(e, STARI[k][0], '#e0b0ff', 1); }, st: (k, n, brut) => G.stE(t, k, n, brut),
+    hit(b, ori = 1, m = 1) { const plus = C.primul && are('batator') ? 8 : 0; if (c) C.primul = 0; for (let i = 0; i < ori; i++) { if (t.hp > 0) zboara(t, i); raneste(t, daune(b + (i ? 0 : plus), C.st, t.st, m), i); } },
+    all(b, i = 0) { const plus = C.primul && are('batator') ? 8 : 0; C.primul = 0; vii().forEach(e => { zboara(e, i); raneste(e, daune(b + plus, C.st, e.st), i); }); },
+    fix: n => raneste(t, n), blk: b => G.blkFix(aparare(b)), blkFix: n => { C.blk += n; la(0, () => anim($('.er'), 'scut', 300)); pluteste('eu', '+' + n, '#9cc4f2'); SUN.bloc(); },
+    stE(e, k, n, brut) { if (e.hp <= 0) return; if (k === 'barfa' && !brut) n += C.st.viral || 0; if (k === 'barfa' && !brut && !INT) { arunca('bula', $('.er'), e.el, 0, 300); if (!RAPID) { C.imp = performance.now() + 300; la(300, () => pluteste(e, STARI[k][0], '#e0b0ff', 1)); pune(e.st, k, n); return; } } pune(e.st, k, n); pluteste(e, STARI[k][0], '#e0b0ff', 1); }, st: (k, n, brut) => G.stE(t, k, n, brut),
     eu: (k, n) => { pune(C.st, k, n); pluteste('eu', STARI[k][0], '#ffd23c'); SUN.bun(); }, draw: trage, en: n => C.e += n, lei: n => { S.lei += n; SUN.bani(); pluteste('eu', '+' + n + ' lei', '#ffd23c'); },
     sac: n => { G.eu('sacose', n); if (C.st.comisia) vii().forEach(e => G.stE(e, 'barfa', C.st.comisia)); },
     tens: n => { G.eu('tens', n); if (C.st.tens >= 10) sareSiguranta(G); }, sare: () => sareSiguranta(G),
@@ -343,7 +383,7 @@ function ctx(c, t, x) {
 // Mirela: toată Tensiunea lovește toți inamicii
 function sareSiguranta(g) {
   if (!C.st.tens) return; const n = (C.st.tens + 5) * (C.st.trifazic ? 2 : 1); delete C.st.tens; if (!RAPID) { anim($('.stage'), 'fulgera', 420); ton(1400, .1, 'sawtooth', .07, 90); ton(70, .3, 'square', .09, 40, .05); }
-  pluteste('eu', 'Sare siguranța!', '#8fe6ff', 2); vii().forEach(e => { if (C.st.led) g.stE(e, 'expus', C.st.led); raneste(e, n); });
+  pluteste('eu', 'Sare siguranța!', '#8fe6ff', 2); const i0 = INT, f0 = FEL; if (!RAPID) { FEL = 'arunca'; C.imp = performance.now() + INT + 170; } vii().forEach(e => { arunca('fulger', $('.er'), e.el, INT, 170); if (!RAPID) INT = i0 + 170; if (C.st.led) g.stE(e, 'expus', C.st.led); raneste(e, n); INT = i0; }); FEL = f0;
   C.e++; if (C.st.impam) g.blkFix(C.st.impam); if (C.st.tablou) trage(C.st.tablou); else C.dec.push(noua({ id: 'arsa' }));
 }
 let UID = 1; const noua = c => { vazut('c', c.id); return { ...c, uid: UID++ }; };
@@ -388,12 +428,15 @@ function joaca(c, t) {
   if (!potJuca(c)) { SUN.rau(); indiciu(cost(c) === '–' ? 'Cartea asta nu poate fi jucată.' : 'Nu ai destulă energie.'); return false; }
   if (cereTinta(c)) { t ||= vii().length === 1 ? vii()[0] : null; if (!t || t.hp <= 0) { indiciu('Alege un inamic.'); return false; } }
   const x = C.e; C.e -= cost(c) === 'X' ? C.e : cost(c); C.mana.splice(C.mana.indexOf(c), 1); C.sel = null; SUN.carte(); S.stat.carti++;
-  const gx = ctx(c, t, x); k.f(gx); if (k.t === 'atac') { anim($('.er'), 'sar'); if (C.st.faza) gx.tens(C.st.faza); } if (k.t === 'putere' && are('bibelou')) trage(1);
+  const gx = ctx(c, t, x), zb = ZB_CARTE[c.id], er = $('.er');
+  (C.pleaca ||= {})[c.uid] = [k.t === 'putere' ? 'putere' : k.cons ? 'cons' : k.t, cereTinta(c) && t ? t.el : null];
+  if (!RAPID && er) { if (k.t === 'atac') { INT = zb ? 330 : 190; FEL = zb ? 'arunca' : ''; const u = (t || vii()[0]).el; sare(er, 1, 470, zb ? 0 : Math.max(40, (centru(u)[0] - centru(er)[0]) * .5)); C.imp = performance.now() + INT; } else gest(er, k.t === 'putere'); }
+  k.f(gx); if (k.t === 'atac') { if (C.st.faza) gx.tens(C.st.faza); } if (k.t === 'putere' && are('bibelou')) trage(1);
   if (k.t === 'abilitate') vii().forEach(e => { if (e.st.fudul && (e.fud = e.fudT === C.tura ? e.fud + 1 : 1) <= 2) { e.fudT = C.tura; pune(e.st, 'nervi', e.st.fudul); pluteste(e, 'Nervi', '#ff8a7a', 1); } });
   if (k.t !== 'putere') { delete c.zero; (k.cons ? C.cons : C.dec).push(c); }
   C.jucate++; C.total++; if (C.jucate > 3 && C.jucate < 7) vii().forEach(e => { if (e.st.ochi) { pune(e.st, 'nervi', e.st.ochi); pluteste(e, 'Te-am văzut!', '#ff8a7a', 1); } }); if (C.jucate % 4 === 0) vii().forEach(e => { if (e.st.timbru && S.hp > 0) { pluteste(e, 'Taxă de timbru!', '#ff8a7a', 1); taie(e.st.timbru); } }); if (C.st.trot && c.id !== 'trotineta') vii().forEach(e => raneste(e, daune(C.st.trot, {}, null), 2));
   if (C.st.combo && C.jucate % 3 === 0 && c.id !== 'traseu') ctx().blkFix(C.st.combo); if (are('abonament') && C.total % 10 === 0) { C.e++; pluteste('eu', '+1 energie', '#ffd23c'); }
-  bara(); GH?.facut('c'); if (!sfarsit()) deseneaza(); return true;
+  INT = 0; FEL = ''; bara(); GH?.facut('c'); if (!sfarsit()) deseneaza(); return true;
 }
 const scade = (st, l) => l.forEach(k => { if (st[k] > 0) pune(st, k, -1); });
 async function gataTura() {
@@ -404,21 +447,21 @@ async function gataTura() {
   for (const e of C.en) {
     if (e.hp <= 0 || e.nou2 === C.tura) continue; if (e.pastreaza) e.pastreaza = 0; else e.blk = 0;
     if (e.st.barfa) { raneste(e, e.st.barfa, 0, true); if (!C.st.totblocul) pune(e.st, 'barfa', -1); deseneaza(); if (sfarsit()) return; await stai(380); if (L !== C) return; if (e.hp <= 0) continue; }
-    const m = INAMICI[e.id].m[e.int]; pluteste(e, m.n, '#fff');
+    const m = INAMICI[e.id].m[e.int], zb = ZB_INAMIC[e.id]?.[e.int]; pluteste(e, m.n, '#fff'); if (!m.d) gest(e.el, m.eu); FEL = zb ? 'arunca' : '';
     if (m.curat) for (const k of ['expus', 'molesit', 'barfa']) delete e.st[k];
-    if (m.d) for (let i = 0; i < (m.x || 1); i++) { anim(e.el, 'sar'); await stai(m.x ? 190 : 260); if (L !== C) return; if (m.ridica && C.blk) { pluteste('eu', 'Apărarea, ridicată!', '#ffd23c', 1); C.blk = 0; } taie(dInamic(m, e)); bara(); deseneaza(); if (sfarsit()) return; }
-    if (m.b) { e.blk += m.b; SUN.bloc(); } if (m.vind) e.hp = Math.min(e.max, e.hp + m.vind); if (m.toti) vii().forEach(x => { if (m.toti.b) { x.blk += m.toti.b; x.pastreaza = C.en.indexOf(x) > C.en.indexOf(e) ? 1 : 0; } if (m.toti.nervi) { pune(x.st, 'nervi', m.toti.nervi); pluteste(x, 'Nervi', '#ff8a7a', 1); } });
+    if (m.d) for (let i = 0; i < (m.x || 1); i++) { sare(e.el, -1, m.x ? 330 : 480, zb || !e.el ? 0 : RAPID ? 0 : Math.max(40, (centru(e.el)[0] - centru($('.er'))[0]) * .45)); if (zb) arunca(zb, e.el, $('.er'), m.x ? 20 : 90, m.x ? 170 : 200); await stai(m.x ? 190 : zb ? 290 : 200); if (L !== C) return; if (m.ridica && C.blk) { pluteste('eu', 'Apărarea, ridicată!', '#ffd23c', 1); C.blk = 0; } taie(dInamic(m, e)); bara(); deseneaza(); if (sfarsit()) return; }
+    if (m.b) { e.blk += m.b; SUN.bloc(); la(0, () => anim(e.el, 'scut', 300)); } if (m.vind) e.hp = Math.min(e.max, e.hp + m.vind); if (m.toti) vii().forEach(x => { if (m.toti.b) { x.blk += m.toti.b; x.pastreaza = C.en.indexOf(x) > C.en.indexOf(e) ? 1 : 0; } if (m.toti.nervi) { pune(x.st, 'nervi', m.toti.nervi); pluteste(x, 'Nervi', '#ff8a7a', 1); } });
     for (const k in m.eu || {}) { pune(e.st, k, m.eu[k]); if (k === 'ritual') e.nou = 1; SUN.rau(); } for (const k in m.st || {}) { pune(C.st, k, m.st[k]); pluteste('eu', (m.st[k] < 0 ? m.st[k] + ' ' : '') + STARI[k][0], '#e0b0ff', 1); SUN.rau(); }
     if (m.lei) { const p = Math.min(m.lei, S.lei); S.lei -= p; if (p) { pluteste('eu', `-${p} lei`, '#ffd23c', 2); SUN.bani(); bara(); } } if (m.da) { S.lei += m.da; pluteste('eu', `+${m.da} lei`, '#ffd23c', 2); SUN.bani(); bara(); }
     if (m.inghite) { for (let i = 0; i < m.inghite && C.tras.length; i++) C.cons.push(C.tras.pop()); pluteste('eu', 'Cărți înghițite', '#d8d3e0', 2); }
     if (m.add) { for (let i = 0; i < m.add[1]; i++) C.dec.push(noua({ id: m.add[0] })); pluteste('eu', `+${m.add[1]} ${CARTI[m.add[0]].n}`, '#d8d3e0', 2); }
     if (m.cheama) { const r = C.en.find(x => x.id === e.id && x.hp <= 0); if (r && (C.rude = (C.rude || 0) + 1) <= 2) { Object.assign(r, { hp: Math.ceil(r.max * .7), st: {}, blk: 0, k: 0, int: 'rontaie', nou2: C.tura }); r.el?.classList.remove('mort'); pluteste(r, 'A venit vărul!', '#ffd23c'); } }
-    if (e.st.teava && e.int !== 'sparge') { await stai(260); if (L !== C) return; pluteste(e, 'Apa crește', '#7ab8cc', 2); taie(e.st.teava); pune(e.st, 'teava', 2); bara(); deseneaza(); if (sfarsit()) return; }
+    if (e.st.teava && e.int !== 'sparge') { await stai(260); if (L !== C) return; pluteste(e, 'Apa crește', '#7ab8cc', 2); arunca('picatura', e.el, $('.er'), 0, 200); await stai(200); if (L !== C) return; taie(e.st.teava); pune(e.st, 'teava', 2); bara(); deseneaza(); if (sfarsit()) return; }
     if (e.st.ritual) { if (e.nou) e.nou = 0; else pune(e.st, 'nervi', e.st.ritual); }
     scade(e.st, ['expus', 'molesit']); planifica(e); deseneaza(); await stai(420); if (L !== C) return;
   }
   scade(C.st, ['expus']); C.en.forEach(e => { if (e.hp > 0 && e.id === 'lift' && e.int === 'doarme' && C.tura >= 2) planifica(e); });
-  await turaMea();
+  FEL = ''; await turaMea();
 }
 function foloseste(i, t) {
   const p = POTIUNI[S.pot[i]]; if (!p) return;
@@ -485,29 +528,52 @@ function marime() {
   const x = $('.hand'); if (x) { x.classList.toggle('mic', MIC); x.style.setProperty('--cf', f + 'px'); x.style.setProperty('--ch', (MIC ? Math.min(CW * 1.78, h * .19) : f * 13.6) + 'px'); }
 }
 const indiciu = t => { const h = $('#hint'); if (h) h.innerHTML = t; };
+// bara de viață arată o clipă, mai deschis, cât s-a pierdut
+function puneHud(o, el, hp, max, blk, st, nume) {
+  const k = [hp, max, blk, JSON.stringify(st)].join(); if (o.hudK === k) return; el.innerHTML = hud(hp, max, blk, st, nume);
+  if (o.hudV > hp && !fara()) { const b = el.querySelector('.hpb'); b.insertAdjacentHTML('afterbegin', `<i class="pier" style="width:${o.hudV / max * 100}%"></i>`); const q = b.firstChild; q.animate([{ width: o.hudV / max * 100 + '%' }, { width: o.hudV / max * 100 + '%', offset: .35 }, { width: hp / max * 100 + '%' }], { duration: 650, easing: 'ease-out', fill: 'forwards' }); }
+  o.hudK = k; o.hudV = hp;
+}
+function desInamici() {
+  if (!C || !$('.fight')) return;
+  for (const e of C.en) {
+    const h = e.el.querySelector('.hud');
+    if (e.hp <= 0) { if (!e.el.classList.contains('mort')) { const [x, y, , q] = centru(e.el, .9); if (e.caz) stropi(x, y, '#b8a888', 9); e.el.classList.add('mort'); } puneHud(e, h, 0, e.max, 0, {}, INAMICI[e.id].n); continue; }
+    e.caz = 1; puneHud(e, h, e.hp, e.max, e.blk, e.st, INAMICI[e.id].n);
+    const [a, t] = intentie(e), i = e.el.querySelector('.int'); if (i.dataset.h !== a) { i.innerHTML = a; i.dataset.h = a; } i.dataset.tip = t;
+  }
+}
 function deseneaza() {
   if (RAPID || !C || !$('.fight')) return;
-  $('.er .hud').innerHTML = hud(S.hp, S.max, C.blk, C.st, '');
-  for (const e of C.en) {
-    if (e.hp <= 0) { e.el.classList.add('mort'); e.el.querySelector('.hud').innerHTML = hud(0, e.max, 0, {}, INAMICI[e.id].n); continue; }
-    e.el.querySelector('.hud').innerHTML = hud(e.hp, e.max, e.blk, e.st, INAMICI[e.id].n);
-    const [h, t] = intentie(e), i = e.el.querySelector('.int'); i.innerHTML = h; i.dataset.tip = t;
-  }
-  const en = $('.enr'); en.textContent = `${C.e}/${enMax()}`; en.classList.toggle('gol', !C.e);
+  puneHud(C, $('.er .hud'), S.hp, S.max, C.blk, C.st, ''); $('.er').dataset.t = (C.st.tens || 0) >= 7 ? 2 : (C.st.tens || 0) >= 4 ? 1 : 0;
+  const dt = (C.imp || 0) - performance.now(); dt > 0 ? la(dt, desInamici) : desInamici();
+  const en = $('.enr'); if (en.textContent !== `${C.e}/${enMax()}`) { en.textContent = `${C.e}/${enMax()}`; anim(en, 'bate', 260); } en.classList.toggle('gol', !C.e);
   $('#pt').innerHTML = `${simb('pachet')}<span class="txt">De tras</span>${C.tras.length}`; $('#pd').innerHTML = `<span class="txt">Decartate</span>${C.dec.length}${simb('pachet')}`;
   $('#stop').disabled = C.ocupat; mana_();
 }
+// cartea jucată zboară la țintă, se topește în erou, arde sau trece la decartate
+function pleacaCarte(el, z, cum, nr) {
+  const u = el.dataset.uid; el.dataset.uid = 'x'; el.style.pointerEvents = 'none'; el.classList.remove('ok', 'no'); if (C.pleaca) delete C.pleaca[u];
+  if (fara()) return el.remove(); const q = z.getBoundingClientRect(), h = el.offsetHeight, w = el.offsetWidth, din = el.style.transform || 'none', spre = (b, k, r = 0) => { const a = b.getBoundingClientRect(); return `translate(${a.left + a.width / 2 - q.left - w / 2}px,${a.top + a.height / 2 - q.top - 16 - h / 2}px) rotate(${r}deg) scale(${k})`; };
+  const pd = spre($('#pd'), .16, 40), er = $('.er .spr'), tip = cum?.[0]; let f, t = 300; el.style.zIndex = 60; el.style.transition = 'none';
+  if (tip === 'atac') { f = [{ transform: din }, { transform: spre(cum[1]?.querySelector('.spr') || $('.ens'), .3, 18), opacity: .9, offset: .8 }, { transform: spre(cum[1]?.querySelector('.spr') || $('.ens'), .12, 40), opacity: 0 }]; t = 260; }
+  else if (tip === 'putere') { f = [{ transform: din, filter: 'none' }, { transform: spre($('.stage'), 1.15), filter: 'brightness(1.5)', offset: .45 }, { transform: spre(er, .1), filter: 'brightness(2.6)', opacity: 0 }]; t = 520; }
+  else if (tip === 'cons') { f = [{ transform: din, filter: 'none', opacity: 1 }, { transform: spre($('.stage'), 1), filter: 'sepia(1) brightness(1.4)', opacity: 1, offset: .5 }, { transform: spre($('.stage'), 1.1).replace(/px\) r/, 'px) translateY(-50px) r'), filter: 'sepia(1) brightness(3)', opacity: 0 }]; t = 480; }
+  else if (tip) { f = [{ transform: din }, { transform: spre($('.stage'), .85), offset: .45 }, { transform: pd, opacity: .3 }]; t = 420; }
+  else { f = [{ transform: din }, { transform: pd, opacity: .2 }]; t = 220 + nr * 35; }
+  el.animate(f, { duration: t, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards' }).onfinish = () => { el.remove(); if (tip && tip !== 'putere' && tip !== 'cons') anim($('#pd'), 'bate', 220); };
+}
 function mana_() {
   const z = $('.hand'), W = z.clientWidth, n = C.mana.length, pas = Math.min(CW + (MIC ? 4 : 10), (W - CW - (MIC ? 12 : 24)) / Math.max(1, n - 1)), x0 = (W - CW - pas * (n - 1)) / 2;
-  const sel = C.sel, iS = C.mana.indexOf(sel), viz = new Set(C.mana.map(c => '' + c.uid));
-  z.querySelectorAll('.card').forEach(el => { if (!viz.has(el.dataset.uid)) { el.style.transform = `translate(${W}px,60px) scale(.3)`; el.dataset.uid = 'x'; el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), 200); } });
+  let dus = 0; const sel = C.sel, iS = C.mana.indexOf(sel), viz = new Set(C.mana.map(c => '' + c.uid));
+  z.querySelectorAll('.card').forEach(el => { if (!viz.has(el.dataset.uid) && el.dataset.uid !== 'x') pleacaCarte(el, z, C.pleaca?.[el.dataset.uid], dus++); });
   C.mana.forEach((c, i) => {
     let el = z.querySelector(`[data-uid="${c.uid}"]`); const h = htmlCarte(c, { at: `data-uid="${c.uid}"`, mini: 1 }), nou = !el;
-    if (nou) { z.insertAdjacentHTML('beforeend', h); el = z.lastElementChild; el.style.transform = 'translate(-60px,60px) scale(.3)'; el.dataset.h = h; legaCarte(el, c); void el.offsetWidth; }
+    if (nou) { z.insertAdjacentHTML('beforeend', h); el = z.lastElementChild; el.style.transform = `translate(${-CW * .4}px,${CW * .7}px) scale(.2) rotate(-25deg)`; el.dataset.h = h; legaCarte(el, c); void el.offsetWidth; }
     else if (el.dataset.h !== h) { const t = document.createElement('div'); t.innerHTML = h; el.innerHTML = t.firstChild.innerHTML; el.dataset.h = h; }
     const s = c === sel, k = i - (n - 1) / 2, r = n > 1 ? k * (MIC ? .6 : 1.6) : 0, zoom = MIC ? 178 / CW : Math.max(1.12, Math.min(1.7, 170 / CW));
     let x = x0 + pas * i; if (iS >= 0 && !s && !MIC) x += Math.sign(i - iS) * Math.max(0, Math.min(CW * .3, CW - pas)); if (s) x = Math.max(CW * (zoom - 1) / 2 + 6, Math.min(W - CW - CW * (zoom - 1) / 2 - 6, x));
-    el.style.transition = nou ? `transform .28s ${i * .04}s` : ''; el.style.zIndex = i + 1; el.classList.toggle('sel', s); el.classList.toggle('ok', potJuca(c) && !s && !C.ocupat); el.classList.toggle('no', !potJuca(c));
+    el.style.transition = nou ? `transform .3s cubic-bezier(.2,.9,.3,1.15) ${i * .05}s` : ''; el.style.zIndex = i + 1; el.classList.toggle('sel', s); el.classList.toggle('ok', potJuca(c) && !s && !C.ocupat); el.classList.toggle('no', !potJuca(c));
     el.style.transform = s ? `translate(${x}px,-14px) scale(${zoom})` : `translate(${x}px,${Math.abs(k) * 3}px) rotate(${r}deg)`;
   });
   const ti = sel && cereTinta(sel) && potJuca(sel); $('.stage').classList.toggle('tinta', !!ti); const v = vii(); if (C.tinta >= v.length) C.tinta = 0; C.en.forEach(e => e.el.classList.toggle('pe', !!ti && v[C.tinta] === e));

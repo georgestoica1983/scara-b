@@ -32,7 +32,7 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 .en,.er{container-type:inline-size}.spr{flex:0 1 auto;height:min(var(--h,400px),168cqw);min-height:0}.spr .sp{position:absolute;inset:0}.spr .sp img{position:absolute;bottom:0;left:50%;width:auto;max-width:none;height:100%;translate:-50% 0}
 .spr .p_a,.spr .p_l{visibility:hidden}.sar .p,.lov .p,.mort .p{visibility:hidden}.sar:not(.lov) .p_a,.lov .p_l,.mort .p_l{visibility:visible}
 .spr .p{animation:resp 3s ease-in-out infinite;transform-origin:50% 100%}.spr .tantar .p{animation:zb 1.5s ease-in-out infinite}.lift .p,.antena .p{animation-duration:4.4s}
-.sar .spr{animation-duration:.44s}.lov .spr{animation-duration:.4s}
+.sar .spr,.lov .spr{animation:none}
 .tinta .en:not(.mort) .spr{filter:drop-shadow(0 0 7px #ffe1a0)}.en.pe .spr{filter:drop-shadow(0 0 4px #ffb03c) drop-shadow(0 0 12px #ff8a2a)!important}
 .nme{background:none;color:#f6e8c4;font:700 18px/1 var(--h1);text-shadow:0 2px 0 #000,0 0 6px #000,0 0 3px #000;padding:2px 0 4px;position:relative}
 .hpb{height:19px;border:2px solid #17100b;border-radius:4px;background:#2a1210;box-shadow:0 0 0 1px #a8743a88,0 3px 8px #000b}.hpb>i{border-radius:2px;background:linear-gradient(#e2553a,#8f1c12)}.hpb.are>i{background:linear-gradient(#5aa9cc,#1f5474)}.hpb>i.ot{background:linear-gradient(#7ad07a,#2a7a3c)}.hpb span{font:800 15px/15px "Alegreya Sans",sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -102,3 +102,13 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 @media(max-width:640px){#bar.inlupta{flex-wrap:nowrap}#bar.inlupta #rel{order:0;flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar.inlupta #rel button{flex:none}#bar.inlupta #pots{order:0;margin:0}#bar.inlupta #pots>*{width:36px;height:40px}#bar.inlupta #pots .ob{width:32px;height:32px}#bar.inlupta #bh{display:none}#bar.inlupta #bp{margin:0}
 .spr{height:min(var(--h,400px),225cqw)}.ens{gap:0}.nme{font-size:14px;line-height:.95}.stage{padding-inline:8px}.sts button{font-size:15px}}
 @media(max-width:640px){#bar.inlupta .st:nth-child(n+2){display:none}#bar.inlupta .st+#rel{margin:0}}
+
+/* mișcare */
+.strat{position:absolute;inset:0;z-index:40;pointer-events:none}.strat .fl{display:flex;align-items:center;gap:4px}.strat .fl .ob.s{width:34px;height:34px}
+.zb{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px;background:url(img/zbor.webp) 0 0/600% auto;filter:drop-shadow(0 6px 6px #0009);will-change:transform}.strop{position:absolute;border-radius:50%;box-shadow:0 0 0 1.5px #17100b}
+.hpb>i.pier{background:#ffd9a0}.bate{animation:bate .24s}@keyframes bate{40%{scale:1.18}}
+.scut .bk{animation:bk .3s}@keyframes bk{35%{scale:1.7;rotate:-8deg}}
+.fight .en,.fight .er{animation:intra .5s cubic-bezier(.2,.9,.3,1.1) backwards}.fight .er{--in:-70px}.fight .en{--in:90px}.en:nth-child(2){animation-delay:.09s!important}.en:nth-child(3){animation-delay:.18s!important}@keyframes intra{from{transform:translateX(var(--in));opacity:0}}
+.fight .en.mort{transform:none;opacity:1;transition:none}.en.mort .spr{animation:cade .55s cubic-bezier(.4,0,.8,.6) forwards!important}.en.mort .hud,.en.mort .int{opacity:0;transition:opacity .35s}@keyframes cade{0%{transform:none;opacity:1}30%{transform:translate(24px,-34px) rotate(16deg);opacity:1}75%{opacity:.9}100%{transform:translate(64px,40px) rotate(84deg) scale(.8);opacity:0}}
+.er[data-t="1"] .spr::after,.er[data-t="2"] .spr::after{content:"";position:absolute;inset:-4% 4%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%239eeaff' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M14 30l8 5-6 6 9 5-5 8M86 22l-9 6 6 6-9 6 4 7M20 74l9-4-2 8 9-2M82 70l-9-4 2 9-8-1'/%3E%3C/svg%3E") center/100% 100%;filter:drop-shadow(0 0 4px #58c8ff);animation:arc .9s steps(1) infinite}.er[data-t="2"] .spr::after{animation-duration:.42s;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #58c8ff)}@keyframes arc{0%{opacity:0}20%{opacity:1;transform:none}40%{opacity:0}60%{opacity:.9;transform:scaleX(-1)}78%{opacity:0}88%{opacity:.7;transform:scaleY(-1)}}
+@media(max-width:640px){.zb{width:62px;height:62px;margin:-31px}.fl{font-size:36px}.strat .fl .ob.s{width:28px;height:28px}}

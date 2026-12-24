@@ -13,3 +13,6 @@ const SPR = Object.fromEntries(PERS.map(k => [k, `<span class="sp ${k}">${poza(k
 const luptator = k => `<span class="sp ${k}">${poza(k)}${poza(k, '_a')}${poza(k, '_l')}</span>`;
 const decor = (k, extra = '') => `<i class="bgi ${k}" style="background-image:url(img/d_${k}.webp)"></i>${extra}<i class="praf"></i>`;
 const casaScarii = () => decor('scara', '<i class="bec"></i>'), terasa = () => decor('terasa'), nonstop = () => decor('nonstop'), banca = () => decor('banca'), blocTitlu = () => decor('titlu');
+
+// lucruri care zboară: img/zbor.webp, câte 6 pe rând
+const ZBOR = ["papuc", "sacosa", "borcan", "cartof", "colet", "stea", "patent", "fulger", "bula", "nota", "foaie", "stampila", "rosie", "pepene", "picatura", "bomba", "caramida", "moneda", "mic", "nor", "receptor"];

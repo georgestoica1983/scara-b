@@ -121,6 +121,11 @@ if 'o' in what:
     for i,k in enumerate(ids):
         im=citeste(k);im=pad(im,12) if im.shape[0]==192 else im;im=cv2.resize(im,(192,192),interpolation=cv2.INTER_AREA);mic=k[0]=='i';fg=lut(pad(im,12),R=11,mic=.55,jos=.05,contur=4 if mic else 3);A[i//cols*S:(i//cols+1)*S,i%cols*S:(i%cols+1)*S]=fg
     scrie('obiecte',cv2.resize(A,None,fx=.7,fy=.7,interpolation=cv2.INTER_AREA),88)
+if 'z' in what:
+    S=136;ids=M['zb'];cols=6;rows=-(-len(ids)//cols);A=np.zeros((rows*S,cols*S,4),np.uint8)
+    for i,k in enumerate(ids):
+        im=lut(pad(citeste('z_'+k),16),R=15,mic=.8,jos=.05,contur=4);A[i//cols*S:(i//cols+1)*S,i%cols*S:(i%cols+1)*S]=cv2.resize(im,(S,S),interpolation=cv2.INTER_AREA)
+    scrie('zbor',A,86)
 if 'd' in what:
     for k,(amb,lu) in M['LUMINI'].items():
         im=citeste('d_'+k)[...,:3];h,w=im.shape[:2];im=np.dstack([im,np.full((h,w),255,np.uint8)]);im=tremur(im,.35,60);c=im[...,:3].astype(np.float32)
