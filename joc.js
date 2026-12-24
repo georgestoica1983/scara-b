@@ -42,7 +42,7 @@ const SUN = {
 
 /* ---------- Muzică ----------
    Fișierele din sunet/ au 0,25 s înainte și 0,5 s după buclă, ca reluarea să nu se audă. */
-const PIESE = { bloc: 50.5263, lupta1: 41.7391, cartier: 55.3846, lupta2: 44.24, boss: 49.6552 };
+const PIESE = { bloc: 44.6512, lupta1: 55.3846, cartier: 61.2766, lupta2: 51.4286, boss: 58.7755 };
 const CHEIE_M = 'scara-b-muzica'; let volM = citeste(CHEIE_M) ?? (sunet ? 60 : 0); const M = { buf: {}, acum: null, vrea: null, pornit: false };
 const volum = () => (volM / 100) ** 1.6 * .8;
 function contextAudio() { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && !document.hidden) AC.resume(); } catch { } return AC; }

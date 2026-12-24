@@ -71,6 +71,31 @@ def cel(im,gros=5,umbra=.30,jos=.22):
     A=(a>.5).astype(np.uint8);r=cv2.warpAffine(A,np.float32([[1,0,-7],[0,1,3]]),(w,h));rim=cv2.GaussianBlur(((A>0)&(r==0)).astype(np.float32),(0,0),1.2)[...,None]*np.clip(c.max(2,keepdims=True)-40,0,60)/60;o=o*(1-rim*.45)+np.array([196,176,120],np.float32)*rim*.45
     ink=np.array([18,18,26],np.float32);D=cv2.dilate((a*255).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*gros+1,2*gros+1)));D=cv2.GaussianBlur(D,(0,0),1.1).astype(np.float32)/255
     o=o*a[...,None]+ink*(1-a[...,None]);return np.dstack([np.clip(o,0,255),D*255]).astype(np.uint8)
+TUS=(0x12<<16)|(0x14<<8)|0x1c # tușul din desen (BGR): aici devine adâncitura dintre bucățile de plastilină
+def lut(im,R=24,mic=1.0,jos=.14,contur=4,sd=3):
+    """Plastilină: fiecare bucată de culoare e o formă moale, lipită peste celelalte."""
+    r=np.random.default_rng(sd);a=im[...,3].astype(np.float32)/255;h,w=a.shape
+    q=(im[...,0].astype(np.int32)<<16)|(im[...,1].astype(np.int32)<<8)|im[...,2];q[a<.98]=-1
+    v,inv,n=np.unique(q,return_inverse=True,return_counts=True);bun=(n>90*mic)&(v>=0)&(v!=TUS);ok=bun[inv.reshape(q.shape)]
+    # bucăți = componente conexe de aceeași culoare
+    E=np.zeros((h,w),bool);E[:,1:]|=q[:,1:]!=q[:,:-1];E[1:]|=q[1:]!=q[:-1]
+    _,lab=cv2.connectedComponents((ok&~E).astype(np.uint8),connectivity=4);lab=lab.astype(np.int32)
+    gol=(lab==0).astype(np.uint8);d,vec=cv2.distanceTransformWithLabels(gol,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+    yy,xx=np.where(gol==0);ix=np.zeros(vec.max()+1,np.int32);ix[vec[yy,xx]]=np.arange(len(yy));k=ix[vec];lab=lab[yy[k],xx[k]];c=im[...,:3][yy[k],xx[k]].astype(np.float32)
+    inauntru=a>.5;G=np.zeros((h,w),bool);G[:,1:]|=lab[:,1:]!=lab[:,:-1];G[1:]|=lab[1:]!=lab[:-1];G|=~inauntru
+    d1=cv2.distanceTransform((~G).astype(np.uint8),cv2.DIST_L2,5);d2=cv2.distanceTransform(inauntru.astype(np.uint8),cv2.DIST_L2,5)
+    dom=lambda x,R:np.sqrt(np.maximum(0,1-(1-np.clip(x/R,0,1))**2))*R
+    H=dom(d1,R)*.62+dom(d1,R*.38)*.35+dom(d2,R*2.8)*.42;H=cv2.GaussianBlur(H,(0,0),2.6*mic)
+    H+=zg(h,w,40)*.55*mic+zg(h,w,15)*.13*mic # urme moi de degete
+    gx=cv2.Sobel(H,cv2.CV_32F,1,0)/8;gy=cv2.Sobel(H,cv2.CV_32F,0,1)/8;nz=1/np.sqrt(gx*gx+gy*gy+.55);nx,ny,nz=-gx*nz,-gy*nz,.7416*nz
+    dif=np.clip((nx*-.50+ny*-.62+nz*.60+.28)/1.28,0,1.1);umpl=np.clip(nx*.75+ny*.15+nz*.25,0,1)
+    o=c*(np.array([.47,.42,.41],np.float32)+dif[...,None]*np.array([.68,.77,.82],np.float32));o+=c*umpl[...,None]*np.array([.20,.11,.05],np.float32)
+    sp=np.clip(nx*-.36+ny*-.52+nz*.775,0,1);o+=((sp**14)*20+(sp**60)*34)[...,None]*np.array([.86,.96,1],np.float32)*(.35+.65*c.max(2,keepdims=True)/255)
+    ao=1-.42*np.exp(-d1/(2.4*mic))-.13*np.exp(-d1/(10*mic));o*=ao[...,None]
+    ys=np.where(inauntru.any(1))[0];g=np.clip((np.arange(h)-ys[0])/(ys[-1]-ys[0]+1),0,1).astype(np.float32)[:,None,None];o*=1.06-jos*np.clip((g-.35)/.65,0,1)**1.3
+    rim=np.clip(nx*.95-ny*.1,0,1)**3*np.exp(-d2/(9*mic));o+=rim[...,None]*np.array([120,92,46],np.float32)*.8
+    o=cv2.GaussianBlur(o,(0,0),.8);ink=np.array([16,15,22],np.float32);D=cv2.dilate((a*255).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*contur+1,2*contur+1)));D=cv2.GaussianBlur(D,(0,0),1.2).astype(np.float32)/255
+    o=np.clip(o,0,255)*a[...,None]+ink*(1-a[...,None]);return np.dstack([np.clip(o+r.normal(0,1.2,(h,w,1)),0,255),D*255]).astype(np.uint8)
 def pad(im,p):return cv2.copyMakeBorder(im,p,p,p,p,cv2.BORDER_CONSTANT,value=(0,0,0,0))
 def citeste(k):
     im=cv2.imread(f'raw/{k}.png',cv2.IMREAD_UNCHANGED);return im if im.shape[2]==4 else cv2.cvtColor(im,cv2.COLOR_BGR2BGRA)
@@ -80,20 +105,20 @@ what=sys.argv[1:] or['s','c','o','d','t']
 if 's' in what:
     for f in sorted(os.listdir('raw')):
         if f[:2]!='s_':continue
-        k=f[2:-4];o=cel(pad(citeste('s_'+k),36));o=o[:36+int(373*3.2)];scrie(k,cv2.resize(o,None,fx=.46,fy=.46,interpolation=cv2.INTER_AREA),90)
+        k=f[2:-4];o=lut(pad(citeste('s_'+k),36));o=o[:36+int(373*3.2)];scrie(k,cv2.resize(o,None,fx=.46,fy=.46,interpolation=cv2.INTER_AREA),90)
 if 'c' in what:
     W,H=480,256;cols=7;ids=M['carti'];rows=-(-len(ids)//cols);A=np.zeros((rows*H,cols*W,3),np.float32)
     T={'atac':((22,26,92),(40,90,190)),'abilitate':((66,44,22),(150,130,60)),'putere':((20,58,80),(50,150,205)),'pacoste':((46,40,46),(96,88,96))}
     for i,k in enumerate(ids):
         d,l=[np.array(x,np.float32) for x in T[M['tip'][k]]];gy,gx=np.mgrid[0:H,0:W].astype(np.float32);r=np.hypot((gx-W/2)/W*1.5,(gy-H*.5)/H*1.25);t=np.clip(1.05-r*1.35,0,1)[...,None]
         bg=d*.45*(1-t)+(l*t+d*(1-t))*t
-        bg=np.clip(bg,0,255);fg=cel(citeste('c_'+k),gros=4,jos=.08)
+        bg=np.clip(bg,0,255);fg=lut(citeste('c_'+k),R=20,jos=.06)
         sh=cv2.GaussianBlur(np.roll(fg[...,3],(9,9),(0,1)),(0,0),7).astype(np.float32)[...,None]/255;bg=bg*(1-.7*sh);A[i//cols*H:(i//cols+1)*H,i%cols*W:(i%cols+1)*W]=peste(bg,fg)
     scrie('carti',cv2.resize(np.clip(A,0,255).astype(np.uint8),None,fx=.75,fy=.75,interpolation=cv2.INTER_AREA),82)
 if 'o' in what:
     S=216;cols=10;ids=M['ob'];rows=-(-len(ids)//cols);A=np.zeros((rows*S,cols*S,4),np.uint8)
     for i,k in enumerate(ids):
-        im=citeste(k);im=pad(im,12) if im.shape[0]==192 else im;im=cv2.resize(im,(192,192),interpolation=cv2.INTER_AREA);mic=k[0]=='i';fg=cel(pad(im,12),gros=5 if mic else 4,jos=.06);A[i//cols*S:(i//cols+1)*S,i%cols*S:(i%cols+1)*S]=fg
+        im=citeste(k);im=pad(im,12) if im.shape[0]==192 else im;im=cv2.resize(im,(192,192),interpolation=cv2.INTER_AREA);mic=k[0]=='i';fg=lut(pad(im,12),R=11,mic=.55,jos=.05,contur=4 if mic else 3);A[i//cols*S:(i//cols+1)*S,i%cols*S:(i%cols+1)*S]=fg
     scrie('obiecte',cv2.resize(A,None,fx=.7,fy=.7,interpolation=cv2.INTER_AREA),88)
 if 'd' in what:
     for k,(amb,lu) in M['LUMINI'].items():
@@ -128,7 +153,7 @@ if 't' in what:
         rr_(12,12,W-13,H-13,40,(52,50,48,255));rr_(28,28,W-29,H-29,28,cc+(255,));rr_(40,40,W-41,340,16,(24,22,20,255));rr_(22,350,W-23,440,14,tuple(int(x*.62) for x in cc)+(255,))
         for x in(34,W-35):
             for y in(34,395,H-35):cv2.circle(m,(x,y),9,(120,150,160,255),-1,cv2.LINE_AA)
-        o=cel(m,gros=3,jos=.05);
+        o=lut(m,R=15,mic=.7,jos=.05,contur=2);
         pp=tex('p',330,W-84,(214,193,146),.05,.025,.22);mk=np.zeros((330,W-84),np.uint8);cv2.rectangle(mk,(6,6),(W-91,323),255,-1);mk=tremur(np.dstack([mk]*4),4,16)[...,0].astype(np.float32)/255;y0=450;x0=42;z=o[y0:y0+330,x0:x0+W-84,:3].astype(np.float32);sh=cv2.GaussianBlur(mk,(0,0),7)[...,None];z=z*(1-.6*sh);o[y0:y0+330,x0:x0+W-84,:3]=(z*(1-mk[...,None])+pp*mk[...,None]).astype(np.uint8)
         scrie('r_'+n,cv2.resize(o,None,fx=.7,fy=.7,interpolation=cv2.INTER_AREA),84)
     hp=tex('h',420,700,(206,184,136),.05,.02,.2);scrie('hartie',hp.astype(np.uint8),76);le=tex('l',300,900,(58,40,30),.08,.12,.2);scrie('lemn',np.hstack([le,le[:,::-1]]).astype(np.uint8),76)  # oglindit, ca să nu se vadă îmbinarea
