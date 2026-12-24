@@ -4,7 +4,7 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), alege = a => 
 const amesteca = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let RAPID = false; // teste automate
 const stai = ms => RAPID ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
-const CHEIE = 'scara-b-cursa', CHEIE_R = 'scara-b-record', CHEIE_S = 'scara-b-sunet';
+const CHEIE = 'scara-b-cursa', CHEIE_R = 'scara-b-record', CHEIE_S = 'scara-b-sunet', CHEIE_D = 'scara-b-dificultate';
 const citeste = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const scrie = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 
@@ -13,6 +13,8 @@ let C = null; // lupta curentă
 const act = () => S?.act || 1, enMax = () => 3 + (C?.st.verde || 0) + (are('generator') ? 1 : 0) + (are('lustra') ? 1 : 0);
 const locul = (et, a = act()) => a === 2 ? et < 0 ? 'Strada' : et >= NR ? 'Capăt de linie' : 'Stația ' + (et + 1) : et < 0 ? 'Intrare' : et >= NR ? 'Terasă' : et ? 'Etajul ' + et : 'Parter';
 const fundal = () => act() === 1 ? S.et >= NR ? terasa() : casaScarii() : S.et >= NR ? decor(S.boss === 'regina' ? 'piata' : 'capat') : decor(S.et % 2 ? 'piata' : 'strada');
+const dif = () => DIFICULTATI[S?.dif] || DIFICULTATI.normal; // cursele vechi sunt pe Normal
+const dInamic = (m, e) => daune(Math.max(1, Math.round(m.d * dif().dm)), e.st, C.st);
 const eroul = () => S?.erou || 'radu'; // cursele vechi nu au erou salvat
 const aMea = k => !CARTI[k].e || CARTI[k].e === eroul();
 const salveaza = () => S && scrie(CHEIE, S);
@@ -162,9 +164,9 @@ function genHarta() {
   if (!t.some(([, n]) => n.t === 'M')) alege(t.filter(([i, n]) => i > 1 && i < 5))[1].t = 'M';
   return h;
 }
-function curseNoua(cine = 'radu') {
+function curseNoua(cine = 'radu', nivel = 'normal') {
   const E = EROI[cine];
-  S = { erou: cine, hp: E.hp, max: E.hp, lei: 60, pachet: E.pachet.map(id => ({ id })), rel: [E.rel], pot: ['socata'], harta: genHarta(), et: -1, col: -1, drum: [], act: 1, boss: alege(['admin', 'antena']), lupte: 0, ev: [], cur: null, ultim: '', stat: { dobor: 0, daune: 0, carti: 0 } };
+  S = { erou: cine, dif: nivel, hp: E.hp, max: E.hp, lei: 60, pachet: E.pachet.map(id => ({ id })), rel: [E.rel], pot: ['socata'], harta: genHarta(), et: -1, col: -1, drum: [], act: 1, boss: alege(['admin', 'antena']), lupte: 0, ev: [], cur: null, ultim: '', stat: { dobor: 0, daune: 0, carti: 0 } };
   salveaza(); ecranHarta();
 }
 const liber = (r, c) => S.et === -1 ? r === 0 : r === S.et + 1 && S.harta[S.et][S.col].l.includes(c);
@@ -222,7 +224,7 @@ const Gc = { // folosit în întâmplări
 /* ---------- Popas, debara, întâmplări, magazin ---------- */
 const bg = s => `<div class="bg">${s}</div>`;
 function ecranPopas() {
-  const n = Math.floor(S.max * .3) + (S.rel.includes('cutieata') ? 12 : 0);
+  const n = Math.floor(S.max * dif().popas) + (S.rel.includes('cutieata') ? 12 : 0);
   app.innerHTML = `<div class="sc">${bg(banca())}<div class="pan" style="margin:0 auto auto"><h2>Banca din fața blocului</h2><p>Ai coborât o clipă să-ți tragi sufletul. Pisica scării ți-a făcut loc.</p><button class="opt" id="o1" ${are('lustra') ? 'disabled' : ''}><b>Odihnește-te</b><small>${are('lustra') ? 'Lustra cu ciucuri nu te lasă să te odihnești.' : `Recuperezi ${n} PV (ai ${S.hp} din ${S.max}).`}</small></button><button class="opt" id="o2" ${S.pachet.some(c => !c.u && CARTI[c.id].r < 9) ? '' : 'disabled'}><b>Exersează</b><small>Îmbunătățești o carte pentru totdeauna.</small></button>${are('lustra') ? '<button class="btn alt" id="o3">Mergi mai departe</button>' : ''}</div></div>`;
   $('#o1').onclick = () => { Gc.viata(n); ecranHarta(); }; if ($('#o3')) $('#o3').onclick = ecranHarta;
   $('#o2').onclick = async () => { if (await Gc.imbunatateste()) ecranHarta(); };
@@ -315,7 +317,7 @@ let UID = 1; const noua = c => ({ ...c, uid: UID++ });
 function ecranLupta() {
   const { inam, fel } = S.cur;
   C = { fel, tura: 0, e: 0, blk: 0, st: {}, mana: [], tras: amesteca(S.pachet.map(noua)), dec: [], cons: [], jucate: 0, total: 0, primul: 1, sel: null, tinta: 0, ocupat: true, gata: false };
-  C.en = inam.map((id, i) => { const d = INAMICI[id], hp = rnd(...d.hp); return { id, i, hp, max: hp, blk: 0, st: {}, k: d.r ? i % d.seq.length : 0, int: null }; });
+  C.en = inam.map((id, i) => { const d = INAMICI[id], tarziu = act() === 1 && fel === 'lupta' && S.et > 5 ? 1.15 : 1, hp = Math.round(rnd(...d.hp) * dif().pv * tarziu); return { id, i, hp, max: hp, blk: 0, st: {}, k: d.r ? i % d.seq.length : 0, int: null }; });
   C.en.forEach(planifica); potriveste();
   app.innerHTML = `<div class="fight"><div class="stage ${fel === 'boss' ? 'sus' : ''}">${bg(fundal())}<div class="er" style="--lx:-12px;--sx:40px"><div class="spr">${luptator(eroul())}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div><div class="ens">${C.en.map((e, i) => `<div class="en" data-e="${i}" style="--h:${400 * (INAMICI[e.id].s || 1)}px"><div class="int"></div><div class="spr">${luptator(e.id)}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div>`).join('')}</div></div><div class="hand"></div><div class="ctl"><button class="pil" id="pt" aria-label="Teancul de tras"></button><div class="enr" data-tip="Energie|O cheltui ca să joci cărți."></div><div id="hint" aria-live="polite"></div><button class="pil" id="pd" aria-label="Teancul de decartate"></button><button class="btn" id="stop">Gata tura</button></div></div>`;
   C.en.forEach((e, i) => { e.el = app.querySelector(`[data-e="${i}"]`); e.el.onclick = () => { if (C.sel) joaca(C.sel, e); }; });
@@ -352,7 +354,7 @@ function joaca(c, t) {
   if (cereTinta(c)) { t ||= vii().length === 1 ? vii()[0] : null; if (!t || t.hp <= 0) { indiciu('Alege un inamic.'); return false; } }
   const x = C.e; C.e -= cost(c) === 'X' ? C.e : cost(c); C.mana.splice(C.mana.indexOf(c), 1); C.sel = null; SUN.carte(); S.stat.carti++;
   k.f(ctx(c, t, x)); if (k.t === 'atac') anim($('.er'), 'sar');
-  if (k.t === 'abilitate') vii().forEach(e => { if (e.st.fudul) { pune(e.st, 'nervi', e.st.fudul); pluteste(e, 'Nervi', '#ff8a7a', 1); } });
+  if (k.t === 'abilitate') vii().forEach(e => { if (e.st.fudul && (e.fud = e.fudT === C.tura ? e.fud + 1 : 1) <= 2) { e.fudT = C.tura; pune(e.st, 'nervi', e.st.fudul); pluteste(e, 'Nervi', '#ff8a7a', 1); } });
   if (k.t !== 'putere') { delete c.zero; (k.cons ? C.cons : C.dec).push(c); }
   C.jucate++; C.total++; if (C.st.trot && c.id !== 'trotineta') vii().forEach(e => raneste(e, daune(C.st.trot, {}, null), 2));
   if (C.st.combo && C.jucate % 3 === 0 && c.id !== 'traseu') ctx().blkFix(C.st.combo); if (are('abonament') && C.total % 10 === 0) { C.e++; pluteste('eu', '+1 energie', '#ffd23c'); }
@@ -369,7 +371,7 @@ async function gataTura() {
     if (e.st.barfa) { raneste(e, e.st.barfa, 0, true); if (!C.st.totblocul) pune(e.st, 'barfa', -1); deseneaza(); if (sfarsit()) return; await stai(380); if (L !== C) return; if (e.hp <= 0) continue; }
     const m = INAMICI[e.id].m[e.int]; pluteste(e, m.n, '#fff');
     if (m.curat) for (const k of ['expus', 'molesit', 'barfa']) delete e.st[k];
-    if (m.d) for (let i = 0; i < (m.x || 1); i++) { anim(e.el, 'sar'); await stai(m.x ? 190 : 260); if (L !== C) return; taie(daune(m.d, e.st, C.st)); bara(); deseneaza(); if (sfarsit()) return; }
+    if (m.d) for (let i = 0; i < (m.x || 1); i++) { anim(e.el, 'sar'); await stai(m.x ? 190 : 260); if (L !== C) return; taie(dInamic(m, e)); bara(); deseneaza(); if (sfarsit()) return; }
     if (m.b) { e.blk += m.b; SUN.bloc(); } if (m.vind) e.hp = Math.min(e.max, e.hp + m.vind);
     for (const k in m.eu || {}) { pune(e.st, k, m.eu[k]); if (k === 'ritual') e.nou = 1; SUN.rau(); } for (const k in m.st || {}) { pune(C.st, k, m.st[k]); pluteste('eu', (m.st[k] < 0 ? m.st[k] + ' ' : '') + STARI[k][0], '#e0b0ff', 1); SUN.rau(); }
     if (m.lei) { const p = Math.min(m.lei, S.lei); S.lei -= p; if (p) { pluteste('eu', `-${p} lei`, '#ffd23c', 2); SUN.bani(); bara(); } } if (m.da) { S.lei += m.da; pluteste('eu', `+${m.da} lei`, '#ffd23c', 2); SUN.bani(); bara(); }
@@ -409,14 +411,14 @@ function ecranPremii() {
   app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { S.pachet.push(p.carti[b.dataset.i]); SUN.carte(); pleaca(); }); $('#mai').onclick = pleaca;
 }
 function ecranFinal(v) {
-  const s = S, r = citeste(CHEIE_R) || { et: 0, vict: 0 }; const a = s.act || 1, fd = bg(fundal()); r.et = Math.max(r.et, s.et + (a - 1) * 20); if (v) { r.vict++; const k = s.erou || 'radu'; (r.eroi ||= {})[k] = (r.eroi[k] || 0) + 1; } scrie(CHEIE_R, r); scrie(CHEIE, null); C = null; S = null; bara();
-  app.innerHTML = `<div class="sc">${fd}<div class="pan ev"><div class="fig">${SPR[s.erou || 'radu']}</div><div><h2>${v ? 'Capăt de linie!' : a === 2 ? 'Te-ai oprit pe drum' : 'Te-ai oprit pe scări'}</h2><p>${v ? `${INAMICI[s.boss].n} a rămas în urmă. ${EROI[s.erou || 'radu'].gata}` : `Ai ajuns până la ${locul(Math.max(0, s.et), a).toLowerCase()}. ${EROI[s.erou || 'radu'].rau}`}</p><div class="fin"><span><b>${s.stat.dobor}</b>${s.stat.dobor === 1 ? 'inamic doborât' : 'inamici doborâți'}</span><span><b>${s.stat.carti}</b>cărți jucate</span><span><b>${s.stat.daune}</b>daune date</span></div><button class="btn" id="iar">Încă o cursă</button><button class="btn alt" id="ac">Ecranul de start</button></div></div></div>`;
+  const s = S, r = citeste(CHEIE_R) || { et: 0, vict: 0 }; const a = s.act || 1, fd = bg(fundal()); r.et = Math.max(r.et, s.et + (a - 1) * 20); if (v) { r.vict++; const k = s.erou || 'radu'; (r.eroi ||= {})[k] = (r.eroi[k] || 0) + 1; const q = s.dif || 'normal'; (r.dif ||= {})[q] = (r.dif[q] || 0) + 1; } scrie(CHEIE_R, r); scrie(CHEIE, null); C = null; S = null; bara();
+  app.innerHTML = `<div class="sc">${fd}<div class="pan ev"><div class="fig">${SPR[s.erou || 'radu']}</div><div><h2>${v ? 'Capăt de linie!' : a === 2 ? 'Te-ai oprit pe drum' : 'Te-ai oprit pe scări'}</h2><p>${v ? `${INAMICI[s.boss].n} a rămas în urmă. ${EROI[s.erou || 'radu'].gata}` : `Ai ajuns până la ${locul(Math.max(0, s.et), a).toLowerCase()}. ${EROI[s.erou || 'radu'].rau}`}</p><div class="fin"><span><b>${s.stat.dobor}</b>${s.stat.dobor === 1 ? 'inamic doborât' : 'inamici doborâți'}</span><span><b>${s.stat.carti}</b>cărți jucate</span><span><b>${s.stat.daune}</b>daune date</span></div><p>Dificultate: <b>${(DIFICULTATI[s.dif] || DIFICULTATI.normal).n}</b></p><button class="btn" id="iar">Încă o cursă</button><button class="btn alt" id="ac">Ecranul de start</button></div></div></div>`;
   $('#iar').onclick = ecranEroi; $('#ac').onclick = ecranTitlu;
 }
 
 /* ---------- Luptă: desen ---------- */
 function intentie(e) {
-  const m = INAMICI[e.id].m[e.int], t = [], n = m.d ? daune(m.d, e.st, C.st) : 0; let h = '';
+  const m = INAMICI[e.id].m[e.int], t = [], n = m.d ? dInamic(m, e) : 0; let h = '';
   if (m.d) { h += simb('atac') + n + (m.x ? '×' + m.x : ''); t.push(`Atacă: ${cuDe(n)} daune${m.x ? ` de ${m.x} ori` : ''}.`); }
   if (m.b) { h += simb('bloc'); t.push(`Primește ${m.b} Apărare.`); } if (m.somn) { h = `<span style="background:#54456a;border-radius:8px">${simb('somn')}</span>`; t.push('Doarme. Se trezește dacă îl rănești.'); }
   if (m.lei) { h += simb('lei'); t.push(`Îți ia până la ${m.lei} lei.`); } if (m.da) { h += simb('lei'); t.push(`Îți cad ${m.da} lei.`); } if (m.inghite) { h += simb('carti'); t.push(`Îți înghite ${m.inghite} cărți din teancul de tras, până la finalul luptei.`); }
@@ -479,9 +481,11 @@ function legaCarte(el, c) {
 
 /* ---------- Alegerea eroului ---------- */
 function ecranEroi() {
-  S = null; C = null; bara(); ascundeTip(); const r = citeste(CHEIE_R)?.eroi || {}, s = citeste(CHEIE);
-  app.innerHTML = `<div class="sc eroi">${bg(casaScarii())}<h2>Cine urcă?</h2><div class="cine">${Object.entries(EROI).map(([k, e]) => `<button class="pan" data-k="${k}"><span class="fig">${SPR[k]}</span><span class="b">${e.n}</span><span class="rol">${e.rol}, ${e.hp} PV${r[k] ? `, victorii: ${r[k]}` : ''}</span><span>${e.d}</span><span class="rl">${obiect(e.rel)}<span><b>${RELICVE[e.rel][0]}</b>${RELICVE[e.rel][1]}</span></span></button>`).join('')}</div>${s ? '<p class="av">Ai o cursă începută. Dacă pornești alta, cea veche se pierde.</p>' : ''}<button class="btn alt" id="inap">Înapoi</button></div>`;
-  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { SUN.bun(); curseNoua(b.dataset.k); }); $('#inap').onclick = ecranTitlu;
+  S = null; C = null; bara(); ascundeTip(); const r = citeste(CHEIE_R)?.eroi || {}, rd = citeste(CHEIE_R)?.dif || {}, s = citeste(CHEIE); let nivel = DIFICULTATI[citeste(CHEIE_D)] ? citeste(CHEIE_D) : 'normal';
+  app.innerHTML = `<div class="sc eroi">${bg(casaScarii())}<h2>Cine urcă?</h2><div class="dif" role="radiogroup" aria-label="Dificultate">${Object.entries(DIFICULTATI).map(([k, d]) => `<button role="radio" data-d="${k}"><b>${d.n}</b><span>${rd[k] ? 'Victorii: ' + rd[k] : ''}</span></button>`).join('')}</div><p class="av" id="difd"></p><div class="cine">${Object.entries(EROI).map(([k, e]) => `<button class="pan" data-k="${k}"><span class="fig">${SPR[k]}</span><span class="b">${e.n}</span><span class="rol">${e.rol}, ${e.hp} PV${r[k] ? `, victorii: ${r[k]}` : ''}</span><span>${e.d}</span><span class="rl">${obiect(e.rel)}<span><b>${RELICVE[e.rel][0]}</b>${RELICVE[e.rel][1]}</span></span></button>`).join('')}</div>${s ? '<p class="av">Ai o cursă începută. Dacă pornești alta, cea veche se pierde.</p>' : ''}<button class="btn alt" id="inap">Înapoi</button></div>`;
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { SUN.bun(); curseNoua(b.dataset.k, nivel); });
+  const arata = () => { app.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-checked', b.dataset.d === nivel)); $('#difd').textContent = DIFICULTATI[nivel].d; }; arata();
+  app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { nivel = b.dataset.d; scrie(CHEIE_D, nivel); SUN.carte(); arata(); }); $('#inap').onclick = ecranTitlu;
 }
 
 /* ---------- Titlu ---------- */
