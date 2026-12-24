@@ -1,0 +1,106 @@
+# Transformă desenele plate în pictură: volum, lumină laterală, tuș, pensulă, granulație
+import cv2,numpy as np,json,os,sys
+OUT='../img';os.makedirs(OUT,exist_ok=True);M=json.load(open('meta.json'));rng=np.random.default_rng(4)
+def zg(h,w,s,ax=1):
+    a=rng.standard_normal((max(3,int(h/s)+3),max(3,int(w/(s*ax))+3))).astype(np.float32);a=cv2.resize(a,(w,h),interpolation=cv2.INTER_CUBIC);return a/(a.std()+1e-6)
+def rot(h,w,s,ax,ang):
+    d=int((h*h+w*w)**.5)+4;a=zg(d,d,s,ax);m=cv2.getRotationMatrix2D((d/2,d/2),ang,1);a=cv2.warpAffine(a,m,(d,d));y=(d-h)//2;x=(d-w)//2;return a[y:y+h,x:x+w]
+def tremur(im,amp,s):
+    h,w=im.shape[:2];gy,gx=np.mgrid[0:h,0:w].astype(np.float32);return cv2.remap(im,gx+zg(h,w,s)*amp,gy+zg(h,w,s)*amp,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+def kuw(im,r):
+    im=im.astype(np.float32);k=r+1;best=None;bv=None
+    g=im[...,:3].mean(2)
+    for ax in(0,r):
+        for ay in(0,r):
+            f=lambda a:cv2.blur(a,(k,k),anchor=(ax,ay));m=f(im);v=f(g*g)-f(g)**2
+            if best is None:best,bv=m,v
+            else:
+                q=v<bv;best=np.where(q[...,None],m,best);bv=np.where(q,v,bv)
+    return best
+def picteaza(im,raza,tus,ldir=(-.55,-.62,.56),rim=True,k=5,sat=.86,calm=0):
+    # im: BGRA uint8
+    im=tremur(im,1.3*tus,34);a=im[...,3].astype(np.float32)/255;c=im[...,:3].astype(np.float32)
+    h,w=a.shape;c=np.where(a[...,None]>.02,c,0)
+    lab=cv2.cvtColor(cv2.GaussianBlur(c,(0,0),1).astype(np.uint8),cv2.COLOR_BGR2LAB).astype(np.float32)
+    e=np.zeros((h,w),np.float32)
+    for ch in range(3):
+        e=np.maximum(e,np.hypot(cv2.Sobel(lab[...,ch],cv2.CV_32F,1,0),cv2.Sobel(lab[...,ch],cv2.CV_32F,0,1)))
+    mu=((e>70)|(a<.5)).astype(np.uint8)
+    d1=cv2.distanceTransform(1-mu,cv2.DIST_L2,5);d2=cv2.distanceTransform((a>.5).astype(np.uint8),cv2.DIST_L2,5)
+    H=np.sqrt(1-(1-np.clip(d1/raza,0,1))**2)*raza*.55+np.sqrt(1-(1-np.clip(d2/(raza*3.2),0,1))**2)*raza*1.5
+    H=cv2.GaussianBlur(H,(0,0),raza*.16)+rot(h,w,3.2*tus,7,35)*.22*tus
+    nx=-cv2.Sobel(H,cv2.CV_32F,1,0)/8;ny=-cv2.Sobel(H,cv2.CV_32F,0,1)/8;nz=np.full_like(nx,.62);L=np.sqrt(nx*nx+ny*ny+nz*nz);nx/=L;ny/=L;nz/=L
+    dif=np.clip(nx*ldir[0]+ny*ldir[1]+nz*ldir[2],0,1);dif=np.clip(dif*1.25,0,1.2)
+    amb=np.array([.40,.33,.27],np.float32);lum=np.array([.72,.98,1.16],np.float32)
+    g=c.mean(2,keepdims=True);c=g+(c-g)*sat
+    o=c*(amb+dif[...,None]*lum)
+    spec=np.clip(nx*-.4+ny*-.6+nz*.69,0,1)**26;o+=spec[...,None]*np.array([90,140,170],np.float32)*.55
+    if rim:
+        rm=np.clip(nx*.92-ny*.1,0,1)**2.2*np.clip(1-d2/(raza*1.6),0,1);o+=rm[...,None]*np.array([205,170,70],np.float32)*1.15
+    o*=(1+rot(h,w,2.6*tus,9,28)*.045+zg(h,w,60)*.07)[...,None]
+    o=np.clip(o,0,255);o=kuw(o,k)
+    ed=cv2.GaussianBlur(np.clip(e/190,0,1),(0,0),1.0*tus);ed=np.clip(ed*1.7*(1+zg(h,w,16)*.35),0,1)*(a>.3)
+    ink=np.array([26,20,24],np.float32);o=o*(1-ed[...,None]*.8)+ink*ed[...,None]*.8
+    r=int(3*tus)|1;big=cv2.dilate((a*255).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)));big=cv2.GaussianBlur(big,(0,0),.9).astype(np.float32)/255
+    col=o*a[...,None]+ink*(1-a[...,None]);col+=rng.normal(0,3.2,(h,w,1)).astype(np.float32)
+    return np.dstack([np.clip(col,0,255),big*255]).astype(np.uint8)
+def pad(im,p):return cv2.copyMakeBorder(im,p,p,p,p,cv2.BORDER_CONSTANT,value=(0,0,0,0))
+def citeste(k):return cv2.imread(f'raw/{k}.png',cv2.IMREAD_UNCHANGED)
+def scrie(n,im,q=84):cv2.imwrite(f'{OUT}/{n}.webp',im,[cv2.IMWRITE_WEBP_QUALITY,q])
+def peste(bg,fg):a=fg[...,3:].astype(np.float32)/255;return (bg*(1-a)+fg[...,:3]*a)
+what=sys.argv[1:] or['s','c','o','d','t']
+if 's' in what:
+    for f in sorted(os.listdir('raw')):
+        if f[:2]!='s_':continue
+        k=f[2:-4];im=pad(citeste('s_'+k),36);o=picteaza(im,18,1.45,k=5,ldir=(-.5,-.65,.56));h=o.shape[0];g=np.linspace(0,1,h,dtype=np.float32)[:,None,None]
+        f_=o[...,:3]*(1-.38*np.clip((g-.5)/.5,0,1));o=np.dstack([f_,o[...,3]]).astype(np.uint8);o=o[:36+int(369*3.2)];scrie(k,cv2.resize(o,None,fx=.46,fy=.46,interpolation=cv2.INTER_AREA),84)
+if 'c' in what:
+    W,H=480,256;cols=7;ids=M['carti'];rows=-(-len(ids)//cols);A=np.zeros((rows*H,cols*W,3),np.float32)
+    T={'atac':((22,26,92),(40,90,190)),'abilitate':((66,44,22),(150,130,60)),'putere':((20,58,80),(50,150,205)),'pacoste':((46,40,46),(96,88,96))}
+    for i,k in enumerate(ids):
+        d,l=[np.array(x,np.float32) for x in T[M['tip'][k]]];gy,gx=np.mgrid[0:H,0:W].astype(np.float32);r=np.hypot((gx-W/2)/W*1.5,(gy-H*.5)/H*1.25);t=np.clip(1.05-r*1.35+rot(H,W,9,6,rng.uniform(15,60))*.10+zg(H,W,50)*.07,0,1)[...,None]
+        bg=d*.45*(1-t)+(l*t+d*(1-t))*t
+        bg=kuw(np.clip(bg,0,255),7);fg=picteaza(citeste('c_'+k),13,1.35,k=4)
+        sh=cv2.GaussianBlur(np.roll(fg[...,3],(9,9),(0,1)),(0,0),7).astype(np.float32)[...,None]/255;bg=bg*(1-.7*sh);A[i//cols*H:(i//cols+1)*H,i%cols*W:(i%cols+1)*W]=peste(bg,fg)
+    scrie('carti',cv2.resize(np.clip(A,0,255).astype(np.uint8),None,fx=.75,fy=.75,interpolation=cv2.INTER_AREA),82)
+if 'o' in what:
+    S=216;cols=10;ids=M['ob'];rows=-(-len(ids)//cols);A=np.zeros((rows*S,cols*S,4),np.uint8)
+    for i,k in enumerate(ids):
+        im=citeste(k);im=pad(im,12) if im.shape[0]==192 else im;im=cv2.resize(im,(192,192),interpolation=cv2.INTER_AREA);mic=k[0]=='i';fg=picteaza(pad(im,12),12,1.0 if not mic else 1.5,rim=not mic,k=3,sat=1.05 if mic else .92);A[i//cols*S:(i//cols+1)*S,i%cols*S:(i%cols+1)*S]=fg
+    scrie('obiecte',cv2.resize(A,None,fx=.7,fy=.7,interpolation=cv2.INTER_AREA),88)
+if 'd' in what:
+    for k,(amb,lu) in M['LUMINI'].items():
+        im=citeste('d_'+k)[...,:3];h,w=im.shape[:2];im=np.dstack([im,np.full((h,w),255,np.uint8)]);im=tremur(im,1.7,40);c=im[...,:3].astype(np.float32)
+        lum0=c.max(2);g=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2LAB).astype(np.float32);e=np.zeros((h,w),np.float32)
+        for ch in range(3):e=np.maximum(e,np.hypot(cv2.Sobel(g[...,ch],cv2.CV_32F,1,0),cv2.Sobel(g[...,ch],cv2.CV_32F,0,1)))
+        d1=cv2.distanceTransform((e<60).astype(np.uint8),cv2.DIST_L2,5);H=cv2.GaussianBlur(np.sqrt(1-(1-np.clip(d1/12,0,1))**2)*9,(0,0),1.8)+rot(h,w,5,7,25)*.35+zg(h,w,14)*.3
+        nx=-cv2.Sobel(H,cv2.CV_32F,1,0)/8;ny=-cv2.Sobel(H,cv2.CV_32F,0,1)/8;rel=np.clip(.72+(-nx*.6-ny*.75)*.9,.25,1.5)
+        gy,gx=np.mgrid[0:h,0:w].astype(np.float32);Lm=np.zeros((h,w,3),np.float32)+np.array(amb[::-1],np.float32)
+        for x,y,r,co,p in lu:
+            f=np.clip(1-np.hypot(gx-x,(gy-y)*1.08)/r,0,1)**1.55*p*1.5;Lm+=f[...,None]*np.array(co[::-1],np.float32)/255
+        vig=1-.55*np.clip(np.hypot((gx-w/2)/w*1.25,(gy-h*.55)/h*1.15)-.35,0,1)*1.5
+        gr=1+zg(h,w,110)*.10+zg(h,w,26)*.07+rot(h,w,3,10,82)*.035
+        o=c*Lm*(rel*gr*vig)[...,None];em=((lum0>225)&(c[...,2]>220)&(c[...,0]<205)).astype(np.float32)[...,None]
+        o=o*(1-em*.6)+c*em*.75;o=kuw(np.clip(o,0,255),6);ed=np.clip(cv2.GaussianBlur(np.clip(e/200,0,1),(0,0),1.1)*1.35*(1+zg(h,w,20)*.4),0,1)[...,None]*.62;o=o*(1-ed)+np.array([20,16,14],np.float32)*ed
+        gl=cv2.GaussianBlur(c*em,(0,0),9)*.55+cv2.GaussianBlur(c*em,(0,0),38)*.75;o=255-(255-np.clip(o,0,255))*(255-np.clip(gl,0,255))/255;o+=rng.normal(0,3,(h,w,1)).astype(np.float32);scrie('d_'+k,np.clip(o,0,255).astype(np.uint8),80)
+if 't' in what:
+    def tex(n,h,w,col,a,b,pata=.0,ang=0):
+        c=np.zeros((h,w,3),np.float32)+np.array(col[::-1],np.float32);t=1+zg(h,w,70)*a+zg(h,w,14)*a*.6+rot(h,w,2.2,14,ang)*b+rng.normal(0,.02,(h,w)).astype(np.float32);c*=t[...,None]
+        if pata:m=np.clip((zg(h,w,40)+zg(h,w,12)*.5-1.35)*2.4,0,1)[...,None];c=c*(1-m*pata)
+        return kuw(np.clip(c,0,255),3)
+    be=tex('beton',512,512,(92,100,96),.07,.03,.35);be=cv2.copyMakeBorder(be.astype(np.uint8),0,0,0,0,cv2.BORDER_WRAP).astype(np.float32)
+    f=np.clip(np.minimum(np.arange(512),511-np.arange(512))/64,0,1).astype(np.float32);sw=np.roll(be,(256,256),(0,1));m=(f[:,None]*f[None,:])[...,None];scrie('beton',(be*m+sw*(1-m)).astype(np.uint8),78)
+    # rame de cărți: tablă emailată cu nituri, fereastră pentru ilustrație, hârtie veche
+    W,H=576,816
+    for n,co in{'atac':(134,34,24),'abilitate':(28,78,104),'putere':(170,112,26),'pacoste':(72,66,76)}.items():
+        m=np.zeros((H,W,4),np.uint8);cc=tuple(int(x) for x in co[::-1])
+        def rr_(x0,y0,x1,y1,r,col):
+            cv2.rectangle(m,(x0+r,y0),(x1-r,y1),col,-1);cv2.rectangle(m,(x0,y0+r),(x1,y1-r),col,-1)
+            for x,y in((x0+r,y0+r),(x1-r,y0+r),(x0+r,y1-r),(x1-r,y1-r)):cv2.circle(m,(x,y),r,col,-1,cv2.LINE_AA)
+        rr_(12,12,W-13,H-13,40,(52,50,48,255));rr_(28,28,W-29,H-29,28,cc+(255,));rr_(40,40,W-41,340,16,(24,22,20,255));rr_(22,350,W-23,440,14,tuple(int(x*.62) for x in cc)+(255,))
+        for x in(34,W-35):
+            for y in(34,395,H-35):cv2.circle(m,(x,y),9,(120,150,160,255),-1,cv2.LINE_AA)
+        o=picteaza(m,11,1.3,k=4,sat=1);
+        pp=tex('p',330,W-84,(214,193,146),.05,.025,.22);mk=np.zeros((330,W-84),np.uint8);cv2.rectangle(mk,(6,6),(W-91,323),255,-1);mk=tremur(np.dstack([mk]*4),4,16)[...,0].astype(np.float32)/255;y0=450;x0=42;z=o[y0:y0+330,x0:x0+W-84,:3].astype(np.float32);sh=cv2.GaussianBlur(mk,(0,0),7)[...,None];z=z*(1-.6*sh);o[y0:y0+330,x0:x0+W-84,:3]=(z*(1-mk[...,None])+pp*mk[...,None]).astype(np.uint8)
+        scrie('r_'+n,cv2.resize(o,None,fx=.7,fy=.7,interpolation=cv2.INTER_AREA),84)
+    hp=tex('h',420,700,(206,184,136),.05,.02,.2);scrie('hartie',hp.astype(np.uint8),76);le=tex('l',300,900,(58,40,30),.08,.12,.2);scrie('lemn',le.astype(np.uint8),76)

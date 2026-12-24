@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Scara B</title>
+<meta name="description" content="Un joc de cărți pe ture, în română: urci zece etaje, cu liftul stricat și o comandă care trebuie să ajungă caldă pe terasă.">
+<meta property="og:title" content="Scara B">
+<meta property="og:description" content="Un joc de cărți pe ture, în română: urci zece etaje, cu liftul stricat și o comandă care trebuie să ajungă caldă pe terasă.">
+<meta property="og:url" content="https://blocul.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://blocul.vercel.app/img/coperta.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonturi.css">
+<style>
+:root{color-scheme:light;--ink:#2b1736;--prune:#54305e;--night:#3a2046;--paper:#fff6e3;--gas:#ffcf24;--red:#e2412e;--blue:#2f77cf;--pow:#f0a500;--pink:#ff4f79;--teal:#26998f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--paper);font:500 16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+h1,h2,.b{font-family:Grenze,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:4px solid #7de3f0;outline-offset:2px}
+svg{display:block;width:100%;height:100%;overflow:visible}.s{width:1.4em;height:1.4em;display:inline-block;vertical-align:-.35em;flex:none}
+.btn{background:var(--gas);color:var(--ink);font-family:Grenze,Georgia,serif;font-size:16px;padding:13px 20px 11px;min-height:48px;border-radius:12px;box-shadow:0 5px 0 #b98500;line-height:1.1}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b98500}.btn.alt{background:#fff;box-shadow:0 5px 0 #b7a3bd}.btn:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+#app{height:100%;display:flex;flex-direction:column}
+#scr{flex:1;min-height:0;position:relative;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bar{display:none;align-items:center;gap:6px 16px;padding:6px max(14px,env(safe-area-inset-left));background:var(--ink);flex-wrap:wrap;z-index:20;position:relative}
+#bar.on{display:flex}#bar b{font-weight:800;font-size:18px}
+#bar .st{display:flex;align-items:center;gap:6px}#bar .btn2{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:0 8px;font-weight:700}#bar .btn2:hover{background:#ffffff1c}
+#pots{display:flex;gap:4px}#pots button,#pots>i{width:44px;height:44px;padding:5px;border-radius:10px;background:#ffffff14}#pots button:hover{background:#ffffff33}
+#rel{display:flex;gap:2px;flex-wrap:wrap;flex:1}#rel button{width:38px;height:44px;padding:5px 2px}.sp{flex:1}
+#tip{position:fixed;z-index:90;max-width:270px;background:var(--ink);color:var(--paper);border:3px solid var(--gas);border-radius:12px;padding:9px 13px;font-size:14px;line-height:1.35;pointer-events:none;display:none}#tip b{display:block;color:var(--gas);font-size:15px}
+@media(max-width:640px){#bar{gap:2px 8px;padding:4px 10px}#bar b{font-size:16px}#bar .btn2{min-width:38px;padding:0 4px}#bar #bp{margin-left:auto}#rel{order:8;flex:1 0 calc(100% - 160px)}#pots{order:9;margin-left:auto}#rel button{height:32px;width:30px;padding:2px}#bar .txt{display:none}}
+</style>
+<div id="app">
+  <header id="bar">
+    <span class="st" data-tip="Puncte de viață (PV)|Când ajunge la 0, cursa se încheie."><span id="ihp"></span><b id="hp"></b></span>
+    <span class="st" data-tip="Lei|Îi cheltui la non-stop."><span id="ilei"></span><b id="lei"></b></span>
+    <span class="st"><b id="et"></b></span>
+    <span id="rel"></span>
+    <span id="pots"></span>
+    <button class="btn2" id="bp" aria-label="Pachetul tău"></button>
+    <button class="btn2" id="bh" aria-label="Cum se joacă"><span class="b" style="font-size:20px">?</span></button>
+    <button class="btn2" id="bs" aria-label="Sunet"></button>
+  </header>
+  <main id="scr"></main>
+</div>
+<style>
+/* cărți */
+.card{font-size:15px;width:9.6em;height:13.6em;border-radius:.8em;background:var(--paper);color:var(--ink);position:relative;display:flex;flex-direction:column;text-align:center;box-shadow:0 .25em 0 #0005;border:.22em solid var(--k);--k:var(--red);line-height:1.2;touch-action:none;flex:none;padding:0}
+.card.abilitate{--k:var(--blue)}.card.putere{--k:var(--pow)}.card.pacoste{--k:#75688a}
+.card .cost{position:absolute;left:-.55em;top:-.55em;width:2em;height:2em;border-radius:50%;background:var(--gas);border:.18em solid var(--ink);font:400 1.15em/1.72em Grenze,Georgia,serif;z-index:1}.card .cost.jos{background:#5be08a}.card .cost.nu{background:#c9c3d3}
+.card .nm{background:var(--k);color:#fff;font-weight:800;font-size:.9em;line-height:1.05;height:2.5em;padding:0 .3em 0 1.65em;display:flex;align-items:center;justify-content:center;border-radius:.45em .45em 0 0}.card.putere .nm{color:var(--ink)}.card.plus .nm::after{content:"+";color:var(--gas);margin-left:.1em;font-size:1.25em}.card.putere.plus .nm::after{color:#fff}
+.card .art{height:4.3em;background:color-mix(in srgb,var(--k) 55%,#2b1736);overflow:hidden;padding:.15em}
+.card .tp{font-size:.72em;font-weight:700;padding:.25em 0 0;color:#75567f}.card.r2 .tp{color:#0f6f9f}.card.r3 .tp{color:#b4480a}
+.card .ds{flex:1;display:flex;align-items:center;justify-content:center;font-size:.86em;padding:0 .4em .3em;font-weight:500}.card .ds b{font-weight:800}.card .sus{color:#0a7a3a}.card .minus{color:#c2222f}
+/* luptă */
+.stage .bg{background:#cf6f58;overflow:hidden;z-index:-1}.stage.sus .bg{background:#6b4a72}
+.fight{position:absolute;inset:0;display:flex;flex-direction:column}
+.bg{position:absolute;inset:0;z-index:0}
+.stage{flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;gap:2%;padding:16px max(12px,4vw) 6px;z-index:1}
+.er{flex:0 0 23%;max-width:215px;display:flex;flex-direction:column;align-items:center;position:relative;justify-content:flex-end;height:100%}
+.ens{flex:1;display:flex;justify-content:space-evenly;align-items:flex-end;gap:2%;height:100%}
+.en{flex:0 1 210px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;border-radius:16px;transition:opacity .4s,transform .4s}
+.en.mort{opacity:0;transform:translateY(30px) rotate(12deg);pointer-events:none}
+.spr{flex:0 1 auto;min-height:40px;width:100%;display:flex;justify-content:center;align-items:flex-end;overflow:visible}.spr svg{height:100%;max-height:var(--h,270px);width:100%}
+.tinta .en:not(.mort) .spr{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px #fff)}.en.pe .spr{filter:drop-shadow(0 0 9px var(--gas)) drop-shadow(0 0 3px var(--gas))!important}
+.corp{animation:resp 2.6s ease-in-out infinite;transform-origin:50% 100%}@keyframes resp{50%{transform:scaleY(1.018)}}
+.zbor{animation:zb 1.7s ease-in-out infinite}@keyframes zb{50%{transform:translateY(-12px)}}.aripi{animation:ar .12s linear infinite alternate;transform-origin:70px 60px}@keyframes ar{to{transform:scaleY(.6)}}
+.puls{animation:pu .7s ease-in-out infinite alternate}@keyframes pu{to{opacity:.65}}.tremur{animation:tr .12s linear infinite alternate}@keyframes tr{to{transform:translate(-2px,1px)}}
+.lov .spr{animation:lov .28s}@keyframes lov{30%{transform:translateX(var(--lx,10px)) rotate(3deg)}}.sar .spr{animation:sar .34s}@keyframes sar{45%{transform:translateX(var(--sx,-34px))}}
+.hpb{width:100%;max-width:170px;height:20px;background:var(--ink);border-radius:10px;position:relative;margin-top:2px;border:3px solid var(--ink)}.hpb>i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:7px;transition:width .3s}.hpb.are>i{background:var(--blue)}.hpb>i.ot{background:#3fae75}.hpb span{position:absolute;inset:0;text-align:center;font:800 13px/14px "Alegreya Sans",sans-serif;color:#fff}
+.bk{position:absolute;left:-15px;top:-11px;width:34px;height:36px;font:800 14px/33px "Alegreya Sans",sans-serif;text-align:center;color:#fff;z-index:2;display:none}.are .bk{display:block}.bk svg{position:absolute;inset:0;z-index:-1}
+.sts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;height:34px;align-content:flex-start;padding-top:3px}.sts button{background:var(--ink);border-radius:8px;padding:1px 5px 1px 3px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:2px;height:24px;color:#fff}
+.nme{font-weight:800;font-size:13px;line-height:1.1;text-align:center;color:#fff;background:var(--ink);padding:3px 8px;border-radius:7px 7px 0 0;margin-bottom:-2px}
+.int{background:#fff;color:var(--ink);border-radius:14px;padding:4px 9px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:3px;margin-bottom:7px;position:relative;min-height:36px;animation:zb 2.4s infinite}.int::after{content:"";position:absolute;left:50%;bottom:-8px;border:5px solid transparent;border-top-color:#fff;margin-left:-5px}.int .s{width:26px;height:26px;margin:-2px}
+.fl{position:absolute;z-index:30;font:400 34px/1 Grenze,Georgia,serif;pointer-events:none;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;animation:fl .95s ease-out forwards;white-space:nowrap}@keyframes fl{0%{transform:translate(-50%,0) scale(.5)}25%{transform:translate(-50%,-26px) scale(1.2)}100%{transform:translate(-50%,-74px);opacity:0}}
+.hand{position:relative;z-index:5;height:calc(var(--ch) + 26px);background:var(--ink)}
+.hand .card{position:absolute;left:0;top:16px;transition:transform .2s;transform-origin:50% 100%;font-size:var(--cf)}.hand .card.no .art,.hand .card.no .ds{opacity:.6}.hand .card.ok{box-shadow:0 0 0 .2em #7de3f0,0 .3em 0 #0005}.hand .card.sel{box-shadow:0 0 0 .3em var(--gas),0 12px 30px #0008;z-index:50!important}.hand .card.drag{transition:none}
+.ctl{display:flex;align-items:center;gap:10px;padding:4px max(14px,env(safe-area-inset-right)) 10px;background:var(--ink);z-index:6;min-height:62px;position:relative}
+.ctl .pil{min-height:44px;padding:0 9px;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px;background:#ffffff14;white-space:nowrap}
+.enr{width:60px;height:60px;margin-top:-16px;border-radius:50%;background:var(--gas);color:var(--ink);font:400 21px/56px Grenze,Georgia,serif;text-align:center;border:4px solid var(--paper);flex:none}.enr.gol{background:#8d7c96}
+#hint{flex:1;font-size:14px;line-height:1.3;max-height:3.9em;overflow:hidden}.ctl .btn{padding-inline:16px;flex:none}
+.banda{position:absolute;inset:36% 0 auto;z-index:40;text-align:center;background:var(--ink);padding:14px;font:400 clamp(22px,5vw,38px)/1.1 Grenze,Georgia,serif;color:var(--gas);animation:bd 1s forwards;pointer-events:none}@keyframes bd{0%{transform:scaleY(0)}15%,80%{transform:none}100%{transform:scaleY(0)}}
+@media(max-width:640px){.stage{padding-inline:12px}.stage .bg svg{height:calc(100% - 34px)}.er{flex-basis:27%}#hint{font-size:13px}.ctl{gap:6px;padding-inline:8px}.ctl .pil .txt{display:none}.ctl .pil{padding:0 6px}.int{font-size:16px;padding:3px 6px}.nme{font-size:13px;padding:3px 4px}.enr{width:54px;height:54px;line-height:50px;font-size:19px}.ctl .btn{font-size:14px;padding-inline:11px}}
+@media(max-height:560px){.stage{padding-top:20px}.sts{height:27px;overflow:hidden}}
+/* hartă */
+.map{position:absolute;inset:0;overflow:auto;background:linear-gradient(#ff7a6b,#ffc07a)}
+.map .far{position:sticky;top:0;height:100%;margin-bottom:-100%;pointer-events:none}
+.bloc{position:relative;width:min(92%,620px);margin:190px auto 74px;background:#c9b8c4;border-inline:14px solid #9c86a0;color:var(--ink)}
+.bloc .acop{position:absolute;left:-28px;right:-28px;top:-20px;height:22px;background:#8a7092}
+.bloc .rd{position:relative;height:104px;border-top:5px solid #b09cb0;display:grid;grid-template-columns:58px repeat(5,1fr)}
+.bloc .rd>span{font:400 17px/1 Grenze,Georgia,serif;align-self:center;text-align:center;color:#6b4a72}
+.fer{align-self:center;justify-self:center;width:min(70px,86%);height:66px;background:#5b3f6b;border:4px solid #fff;position:relative}.fer.d1{background:#ffe27a}.fer.bal::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-9px;height:32px;background:#4f9fb5;border-top:5px solid #8fd6e4}.fer.bal2::after{background:#c67f63;border-color:#e0a58c}.fer.flo::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-9px;height:11px;background:#c2512e;box-shadow:0 -7px 0 #3f9b63}
+.bloc svg.tv{position:absolute;left:58px;top:0;width:calc(100% - 58px);height:100%;z-index:1;pointer-events:none}
+.nod{position:absolute;z-index:2;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--paper);border:5px solid #6b4a72;padding:6px;transition:transform .15s}.nod:disabled{cursor:default}.nod.gata{background:#8d7c96;border-color:#54305e}.nod.gata svg{opacity:.45}.nod.liber{border-color:var(--ink);background:var(--gas);animation:nd .8s infinite alternate}.nod.liber:hover{transform:scale(1.15)}@keyframes nd{to{box-shadow:0 0 0 9px #ffffffb0}}
+.nod.aici{background:var(--pink)}.bossn{position:absolute;z-index:3;left:50%;top:-176px;width:170px;height:176px;margin-left:-60px;padding:0}.bossn.liber{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px var(--gas))}
+.intr{position:absolute;top:100%;left:0;right:0;background:#9c86a0;height:74px;display:flex;justify-content:center;align-items:flex-end}.intr i{width:130px;height:60px;background:#8fd6e4;border:7px solid var(--ink);border-bottom:0}
+.leg{position:sticky;bottom:0;z-index:9;background:var(--ink);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;padding:9px 12px;font-size:14px;color:var(--paper)}.leg span{display:flex;gap:5px;align-items:center}
+@media(max-width:640px){.bloc .rd{grid-template-columns:34px repeat(5,1fr)}.bloc .rd>span{font-size:14px}.bloc svg.tv{left:34px;width:calc(100% - 34px)}.nod{width:54px;height:54px;margin:-27px}.bloc{border-width:0 6px}.bloc .acop{inset-inline:-14px}.fer{height:56px}}
+/* ecrane și ferestre */
+.titlu{position:absolute;inset:0;display:flex;align-items:flex-end}.titlu .er2{position:absolute;bottom:2%;left:min(44%,560px);height:min(46%,380px);aspect-ratio:200/260}
+.titlu .cx{position:relative;padding:max(20px,4vw);padding-bottom:max(30px,6vh);max-width:560px;color:var(--ink);align-self:center}.titlu h1{font-size:clamp(50px,10vw,104px);color:var(--ink);line-height:.9}.titlu p{font-size:18px;font-weight:700;max-width:22em;margin:16px 0 22px -12px;background:#ffc07ae6;border-radius:12px;padding:8px 12px}.titlu .bt{display:flex;flex-wrap:wrap;gap:14px}
+@media(max-width:640px){.titlu .cx{align-self:flex-start;padding-top:34px}.titlu .er2{left:auto;right:4%;height:38%}}
+.sc{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:24px 16px 30px}.sc>.bg{position:fixed;top:56px}.sc>*:not(.bg){position:relative}
+.pan{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;width:min(100%,680px);margin:auto;box-shadow:0 8px 0 #0004;display:grid;gap:14px}.pan h2{font-size:clamp(23px,5vw,32px)}.pan p{margin:0}
+.opt{display:block;width:100%;text-align:left;background:var(--prune);color:#fff;border-radius:12px;padding:11px 15px;min-height:54px}.opt:hover:not(:disabled){background:#7a4688}.opt b{display:block;font-size:17px}.opt small{font-size:14px;color:#ffe08a}.opt:disabled{opacity:.5;cursor:not-allowed}
+.ev{grid-template-columns:190px 1fr;align-items:end}.ev .fig{height:250px}.ev>div:not(.fig){display:grid;gap:12px}@media(max-width:560px){.ev{grid-template-columns:1fr}.ev .fig{height:150px}}
+.cs{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 16px;padding:10px 4px}.cs .card{touch-action:manipulation;transition:transform .15s}.cs button.card:hover{transform:translateY(-6px)}
+.shop{padding-top:clamp(60px,12vw,120px);width:min(100%,920px);display:grid;gap:18px;margin:auto}.shop h2{color:var(--ink);font-size:26px}.raft{background:#fff6e3f0;color:var(--ink);border-radius:18px;padding:18px 10px}.it{display:flex;flex-direction:column;align-items:center;gap:9px}.pr{background:var(--ink);color:#fff;border-radius:9px;font-weight:800;padding:3px 10px;display:flex;gap:4px;align-items:center}.pr.sc2{color:#ff9d8c}.it.dus{visibility:hidden}.obj{width:112px;background:#e6d6ee;border-radius:14px;padding:12px 8px;color:var(--ink);font-weight:700;font-size:14px;line-height:1.2;display:grid;justify-items:center;gap:7px;box-shadow:0 4px 0 #0003;min-height:112px}.obj svg{width:50px;height:50px}
+#mod{position:fixed;inset:0;z-index:70;background:#2b1736e8;display:none;overflow:auto;padding:20px 12px}#mod.on{display:flex;flex-direction:column}#mod .in{margin:auto;width:min(100%,980px);display:grid;gap:18px;justify-items:center}#mod h2{font-size:clamp(22px,4.5vw,32px);text-align:center;color:var(--gas)}.ajut{background:var(--paper);color:var(--ink);border-radius:18px;padding:20px 24px;max-width:640px;display:grid;gap:10px}.ajut p{margin:0}.per{display:flex;gap:30px;align-items:center}
+.recs{display:grid;gap:10px}.fin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.fin b{font:400 28px/1.1 Grenze,Georgia,serif;display:block}
+</style>
+<link rel="stylesheet" href="tema.css">
+<div id="mod" role="dialog" aria-modal="true"></div>
+<div id="tip" role="tooltip"></div>
+<script src="arta.js"></script>
+<script src="date.js"></script>
+<script src="joc.js"></script>
+</body>
+</html>

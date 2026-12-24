@@ -1,0 +1,154 @@
+// Scara B — conținutul jocului: cărți, obiecte, inamici, întâmplări
+// Valorile: v = normal, u = îmbunătățit. În text: {D0} daune, {B0} apărare, {0} valoare simplă, {0|singular|plural}
+
+const STARI = {
+  nervi: ['Nervi', 'Fiecare lovitură dă cu {n} mai multe daune.', 1],
+  reflexe: ['Reflexe', 'Apărarea din cărți este mai mare cu {n}.', 1],
+  expus: ['Expus', 'Primește cu 50% mai multe daune din atacuri. Ture rămase: {n}.', 0],
+  molesit: ['Moleșit', 'Atacurile dau cu 25% mai puține daune. Ture rămase: {n}.', 0],
+  racit: ['Răcit', 'Primești cu 25% mai puțină Apărare din cărți. Ture rămase: {n}.', 0],
+  barfa: ['Bârfă', 'La începutul turei pierde {n} PV, apoi Bârfa scade cu 1. Trece prin Apărare.', 0],
+  metal: ['Cască', 'La finalul turei primește {n} Apărare.', 1],
+  combo: ['Traseu optim', 'La fiecare a 3-a carte jucată într-o tură primești {n} Apărare.', 1],
+  trot: ['Trotinetă', 'Când joci o carte, toți inamicii primesc {n} daune.', 1],
+  wapp: ['Grupul scării', 'La începutul turei aplici {n} Bârfă tuturor inamicilor.', 1],
+  viral: ['Viral', 'Când aplici Bârfă, aplici cu {n} mai mult.', 1],
+  verde: ['Undă verde', 'La începutul turei primești {n} energie în plus.', 1],
+  luni: ['Luni dimineața', 'La începutul turei primești {n} Nervi.', 1],
+  paza: ['Am un văr', 'Următoarele {n} lovituri care te-ar răni nu îți fac nimic.', 1],
+  ritual: ['Dă mai tare', 'La finalul turei primește {n} Nervi.', 1],
+  fudul: ['Fudul', 'Când joci o Abilitate, primește {n} Nervi.', 1]
+};
+
+const CARTI = {
+  // de început
+  palma: { n: 'Palmă', t: 'atac', r: 0, c: 1, v: [6], u: [9], d: 'Dă {D0|daună|daune}.', f: g => g.hit(g.v[0]) },
+  fereala: { n: 'Fereală', t: 'abilitate', r: 0, c: 1, v: [5], u: [8], d: 'Primești {B0} Apărare.', f: g => g.blk(g.v[0]) },
+  geanta: { n: 'Geanta termică', t: 'atac', r: 0, c: 2, v: [8, 2], u: [10, 3], d: 'Dă {D0|daună|daune}. Aplică {1} Expus.', f: g => { g.hit(g.v[0]); g.st('expus', g.v[1]); } },
+  expres: { n: 'Livrare expres', t: 'atac', r: 0, c: 0, v: [3, 1], u: [5, 1], d: 'Dă {D0|daună|daune}. Trage {1|carte|cărți}.', f: g => { g.hit(g.v[0]); g.draw(g.v[1]); } },
+  // comune
+  claxon: { n: 'Claxon lung', t: 'atac', r: 1, c: 1, v: [7], u: [10], tot: 1, d: 'Dă {D0|daună|daune} tuturor inamicilor.', f: g => g.all(g.v[0]) },
+  ghiont: { n: 'Ghiont în autobuz', t: 'atac', r: 1, c: 0, v: [5], u: [8], d: 'Dă {D0|daună|daune}.', f: g => g.hit(g.v[0]) },
+  douapalme: { n: 'Două palme', t: 'atac', r: 1, c: 1, v: [5], u: [7], d: 'Dă {D0|daună|daune} de două ori.', f: g => g.hit(g.v[0], 2) },
+  umbrela: { n: 'Umbrela bunicii', t: 'atac', r: 1, c: 2, v: [13, 2], u: [17, 2], d: 'Dă {D0|daună|daune}. Aplică {1} Moleșit.', f: g => { g.hit(g.v[0]); g.st('molesit', g.v[1]); } },
+  cot: { n: 'Cot în coaste', t: 'atac', r: 1, c: 1, v: [5, 5], u: [7, 7], d: 'Dă {D0|daună|daune}. Primești {B1} Apărare.', f: g => { g.hit(g.v[0]); g.blk(g.v[1]); } },
+  dreapta: { n: 'Depășire pe dreapta', t: 'atac', r: 1, c: 1, v: [8, 1], u: [11, 1], d: 'Dă {D0|daună|daune}. Trage {1|carte|cărți}.', f: g => { g.hit(g.v[0]); g.draw(g.v[1]); } },
+  trotuar: { n: 'Pe trotuar', t: 'atac', r: 1, c: 1, v: [7], u: [9], d: 'Dă {D0|daună|daune}. Dacă ai jucat deja 2 cărți tura asta, lovește de două ori.', f: g => g.hit(g.v[0], g.jucate >= 2 ? 2 : 1) },
+  scurtatura: { n: 'Pe scurtătură', t: 'abilitate', r: 1, c: 1, v: [8, 1], u: [11, 1], d: 'Primești {B0} Apărare. Trage {1|carte|cărți}.', f: g => { g.blk(g.v[0]); g.draw(g.v[1]); } },
+  barfa: { n: 'Bârfă la scară', t: 'abilitate', r: 1, c: 1, v: [5], u: [7], tinta: 1, d: 'Aplică {0} Bârfă.', f: g => g.st('barfa', g.v[0]) },
+  recenzie: { n: 'Recenzie de o stea', t: 'atac', r: 1, c: 1, v: [6, 3], u: [8, 4], d: 'Dă {D0|daună|daune}. Aplică {1} Bârfă.', f: g => { g.hit(g.v[0]); g.st('barfa', g.v[1]); } },
+  nusunt: { n: '„Nu-s de aici”', t: 'abilitate', r: 1, c: 1, v: [6, 1], u: [8, 2], tinta: 1, d: 'Primești {B0} Apărare. Aplică {1} Moleșit.', f: g => { g.blk(g.v[0]); g.st('molesit', g.v[1]); } },
+  usa: { n: 'Ușa de la bloc', t: 'abilitate', r: 1, c: 2, v: [14], u: [19], d: 'Primești {B0} Apărare.', f: g => g.blk(g.v[0]) },
+  cafea: { n: 'Cafea la dozator', t: 'abilitate', r: 1, c: 0, v: [1, 1], u: [2, 1], cons: 1, d: 'Primești {0} energie. Trage {1|carte|cărți}. Se consumă.', f: g => { g.en(g.v[0]); g.draw(g.v[1]); } },
+  // rare de scară
+  colet: { n: 'Coletul greșit', t: 'atac', r: 2, c: 2, v: [19], u: [25], d: 'Dă {D0|daună|daune}.', f: g => g.hit(g.v[0]) },
+  varf: { n: 'Ora de vârf', t: 'atac', r: 2, c: 'X', v: [7], u: [10], tot: 1, d: 'Dă {D0|daună|daune} tuturor inamicilor de X ori.', f: g => { for (let i = 0; i < g.x; i++) g.all(g.v[0], i); } },
+  bacsis: { n: 'Bacșiș obligatoriu', t: 'atac', r: 2, c: 1, v: [9, 18], u: [13, 25], cons: 1, d: 'Dă {D0|daună|daune}. Dacă dobori ținta, primești {1|leu|lei}. Se consumă.', f: g => { g.hit(g.v[0]); if (g.t.hp <= 0) g.lei(g.v[1]); } },
+  dubla: { n: 'Livrări la rând', t: 'atac', r: 2, c: 1, v: [4], u: [5], d: 'Dă {D0|daună|daune}, apoi încă o dată pentru fiecare carte jucată tura asta.', f: g => g.hit(g.v[0], 1 + g.jucate) },
+  cartofi: { n: 'Plasa cu cartofi', t: 'atac', r: 2, c: 2, v: [14, 2], u: [17, 3], d: 'Dă {D0|daună|daune}. Aplică {1} Expus.', f: g => { g.hit(g.v[0]); g.st('expus', g.v[1]); } },
+  scandal: { n: 'Scandal în trafic', t: 'atac', r: 2, c: 2, v: [14, 3], u: [16, 5], m: 1, d: 'Dă {D0|daună|daune}. Nervii contează de {1} ori.', f: g => g.hit(g.v[0], 1, g.v[1]) },
+  trecere: { n: 'Pe trecere', t: 'abilitate', r: 2, c: 0, v: [2], u: [3], tinta: 1, d: 'Aplică {0} Expus.', f: g => g.st('expus', g.v[0]) },
+  zvon: { n: 'Zvon de bloc', t: 'abilitate', r: 2, c: 2, cu: 1, v: [], u: [], tinta: 1, cons: 1, d: 'Dublează Bârfa de pe țintă. Se consumă.', f: g => g.t.st.barfa && g.st('barfa', g.t.st.barfa, 1) },
+  energizant: { n: 'Energizant', t: 'abilitate', r: 2, c: 0, v: [2], u: [3], d: 'Primești {0} energie. Pune o Oboseală în teancul de decartate.', f: g => { g.en(g.v[0]); g.add('oboseala'); } },
+  geam: { n: 'Strigăt de la geam', t: 'abilitate', r: 2, c: 1, v: [1], u: [2], tot: 1, cons: 1, d: 'Aplică {0} Expus și {0} Moleșit tuturor inamicilor. Se consumă.', f: g => g.vii().forEach(e => { g.stE(e, 'expus', g.v[0]); g.stE(e, 'molesit', g.v[0]); }) },
+  lumina: { n: 'Stinge lumina', t: 'abilitate', r: 2, c: 1, v: [14], u: [19], cons: 1, d: 'Primești {B0} Apărare. Se consumă.', f: g => g.blk(g.v[0]) },
+  lejer: { n: 'Trafic lejer', t: 'abilitate', r: 2, c: 0, v: [2], u: [3], cons: 1, d: 'Trage {0|carte|cărți}. Se consumă.', f: g => g.draw(g.v[0]) },
+  traseu: { n: 'Traseu optim', t: 'putere', r: 2, c: 1, v: [5], u: [8], d: 'La fiecare a 3-a carte jucată într-o tură primești {0} Apărare.', f: g => g.eu('combo', g.v[0]) },
+  nervi: { n: 'Nervi la volan', t: 'putere', r: 2, c: 1, v: [2], u: [3], d: 'Primești {0} Nervi.', f: g => g.eu('nervi', g.v[0]) },
+  whatsapp: { n: 'Grupul scării', t: 'putere', r: 2, c: 1, v: [2], u: [3], d: 'La începutul turei aplici {0} Bârfă tuturor inamicilor.', f: g => g.eu('wapp', g.v[0]) },
+  casca: { n: 'Cască integrală', t: 'putere', r: 2, c: 1, v: [3], u: [5], d: 'La finalul turei primești {0} Apărare.', f: g => g.eu('metal', g.v[0]) },
+  // legendare
+  verde: { n: 'Undă verde', t: 'putere', r: 3, c: 3, cu: 2, v: [1], u: [1], d: 'La începutul turei primești {0} energie în plus.', f: g => g.eu('verde', g.v[0]) },
+  zece: { n: 'Livrare în 10 minute', t: 'abilitate', r: 3, c: 2, cu: 1, v: [], u: [], cons: 1, d: 'Cărțile din mână costă 0 tura asta. Se consumă.', f: g => g.gratis() },
+  viral: { n: 'Ai ajuns viral', t: 'putere', r: 3, c: 1, v: [2], u: [3], d: 'Când aplici Bârfă, aplici cu {0} mai mult.', f: g => g.eu('viral', g.v[0]) },
+  trotineta: { n: 'Trotineta electrică', t: 'putere', r: 3, c: 1, v: [1], u: [2], d: 'Când joci o carte, toți inamicii primesc {0|daună|daune}.', f: g => g.eu('trot', g.v[0]) },
+  var: { n: '„Am un văr la…”', t: 'abilitate', r: 3, c: 2, cu: 1, v: [1], u: [1], cons: 1, d: 'Următoarea lovitură care te-ar răni nu îți face nimic. Se consumă.', f: g => g.eu('paza', g.v[0]) },
+  fragil: { n: 'Colet „FRAGIL”', t: 'atac', r: 3, c: 2, v: [32], u: [42], cons: 1, d: 'Dă {D0|daună|daune}. Se consumă.', f: g => g.hit(g.v[0]) },
+  luni: { n: 'Luni dimineața', t: 'putere', r: 3, c: 3, v: [2], u: [3], d: 'La începutul turei primești {0} Nervi.', f: g => g.eu('luni', g.v[0]) },
+  zacusca: { n: 'Pachet de la mama', t: 'abilitate', r: 3, c: 1, v: [7], u: [10], cons: 1, d: 'Recuperezi {0} PV. Se consumă.', f: g => g.heal(g.v[0]) },
+  // pacoste
+  oboseala: { n: 'Oboseală', t: 'pacoste', r: 9, c: '–', v: [], u: [], fum: 1, d: 'Nu poate fi jucată. Dispare la finalul turei.' },
+  rigips: { n: 'Praf de rigips', t: 'pacoste', r: 9, c: 1, v: [], u: [], cons: 1, d: 'Mături praful. Se consumă.', f: () => { } },
+  intretinere: { n: 'Întreținere', t: 'pacoste', r: 9, c: '–', v: [2], u: [2], d: 'Nu poate fi jucată. Dacă e în mână la finalul turei, pierzi {0} PV.' },
+  amenda: { n: 'Amendă', t: 'pacoste', r: 9, c: '–', v: [5], u: [5], d: 'Nu poate fi jucată. Dacă e în mână la finalul turei, pierzi {0} lei.' }
+};
+const TIPURI = { atac: 'Atac', abilitate: 'Abilitate', putere: 'Putere', pacoste: 'Pacoste' };
+const RARIT = { 0: 'de început', 1: 'comună', 2: 'rară', 3: 'legendară', 9: 'pacoste' };
+const CARTI_INCEPUT = ['palma', 'palma', 'palma', 'palma', 'palma', 'fereala', 'fereala', 'fereala', 'fereala', 'geanta', 'expres'];
+
+const RELICVE = {
+  covrig: ['Covrig cald', 'După fiecare luptă recuperezi 5 PV.', 0],
+  batator: ['Bătător de covoare', 'Primul atac din fiecare luptă dă cu 8 mai multe daune.'],
+  zacusca: ['Borcan de zacuscă', 'Când îl primești: +8 PV maximi.'],
+  carpeta: ['Carpeta de pe perete', 'Începi fiecare luptă cu 10 Apărare.'],
+  ness: ['Ness cu spumă', 'În prima tură a fiecărei lupte primești 1 energie.'],
+  mileu: ['Mileu de macrame', 'Începi fiecare luptă cu 1 Reflexe.'],
+  peste: ['Peștele de sticlă', 'Începi fiecare luptă cu 1 Nervi. Stă pe televizor.'],
+  papuci: ['Papuci de musafiri', 'În prima tură a fiecărei lupte tragi 2 cărți în plus.'],
+  punga: ['Punga cu pungi', 'Tragi 1 carte în plus în fiecare tură.'],
+  abonament: ['Abonament de autobuz', 'La fiecare a 10-a carte jucată primești 1 energie.'],
+  umbrelam: ['Umbrelă de la metrou', 'Dacă închei tura fără Apărare, primești 6 Apărare.'],
+  seminte: ['Pungă de semințe', 'La începutul luptei aplici 1 Expus tuturor inamicilor.'],
+  telefon: ['Telefon cu butoane', 'O lovitură care ți-ar lua cel mult 5 PV îți ia doar 1.'],
+  interfon: ['Interfon defect', 'La începutul luptei aplici 3 Bârfă tuturor inamicilor.'],
+  cutieata: ['Cutie de biscuiți cu ață', 'La popas recuperezi cu 12 PV mai mult.'],
+  fidelitate: ['Card de fidelitate', 'La non-stop toate prețurile scad cu 25%.']
+};
+
+const POTIUNI = {
+  tuica: { n: 'Țuică', d: 'Primești 3 Nervi pentru lupta asta.', c: '#ffe27a', f: g => g.eu('nervi', 3) },
+  socata: { n: 'Socată', d: 'Recuperezi 14 PV.', c: '#c8e66b', ori: 1, f: g => g.heal(14) },
+  ness: { n: 'Ness la ibric', d: 'Primești 2 energie.', c: '#a8643a', forma: 'cana', f: g => g.en(2) },
+  bors: { n: 'Borș', d: 'Primești 14 Apărare.', c: '#ff9a3c', forma: 'cana', f: g => g.blkFix(14) },
+  spray: { n: 'Spray de gândaci', d: 'Dă 20 de daune unui inamic.', c: '#c2222f', forma: 'spray', tinta: 1, f: g => g.fix(20) },
+  limonada: { n: 'Limonadă cu mentă', d: 'Trage 3 cărți.', c: '#8be0b0', f: g => g.draw(3) },
+  colonie: { n: 'Colonie de duminică', d: 'Aplică 3 Expus unui inamic.', c: '#b48cf0', forma: 'spray', tinta: 1, f: g => g.st('expus', 3) }
+};
+
+// Mutări: d daune, x de câte ori, b apărare, st efecte pe tine, eu efecte pe sine, add cărți, vind se vindecă, lei fură
+const INAMICI = {
+  maidanez: { n: 'Maidanez', hp: [14, 18], s: .8, m: { musca: { n: 'Mușcă', d: 6 }, maraie: { n: 'Mârâie', eu: { nervi: 2 } }, zgarie: { n: 'Zgârie', d: 4, b: 4 } }, seq: ['musca', 'maraie', 'musca', 'zgarie'], r: 1 },
+  tantar: { n: 'Țânțar', hp: [9, 12], s: .72, m: { inteapa: { n: 'Înțeapă', d: 4, vind: 3 }, bazaie: { n: 'Bâzâie la ureche', st: { molesit: 1 } } }, seq: ['inteapa', 'inteapa', 'bazaie'], r: 1 },
+  porumbel: { n: 'Porumbel', hp: [16, 20], s: .72, m: { ciuguleste: { n: 'Ciugulește', d: 2, x: 3 }, bomba: { n: 'Bombardament', d: 4, st: { racit: 1 } }, umfla: { n: 'Se umflă în pene', b: 6, eu: { nervi: 1 } } }, seq: ['ciuguleste', 'bomba', 'umfla'], r: 1 },
+  costel: { n: 'Nea Costel, karaoke', hp: [46, 50], m: { proba: { n: 'Probă de microfon', eu: { ritual: 3 } }, refren: { n: 'Refrenul, din nou', d: 6 } }, seq: ['proba', 'refren'], de: 1 },
+  parcagiu: { n: 'Paznicul locului de parcare', hp: [44, 48], m: { scaun: { n: 'Pune scaunul', b: 9, eu: { nervi: 2 } }, loc: { n: '„Aici e locul meu!”', d: 10 }, fluier: { n: 'Fluieră', d: 6, st: { expus: 2 } } }, seq: ['loc', 'scaun', 'fluier'] },
+  bormasina: { n: 'Vecinul cu bormașina', hp: [52, 57], m: { gaureste: { n: 'Găurește, e ora 7', d: 3, x: 4 }, praf: { n: 'Dărâmă un perete', d: 6, add: ['rigips', 2] }, pauza: { n: 'Pauză de țigară', b: 12 } }, seq: ['praf', 'gaureste', 'pauza', 'gaureste'] },
+  controlor: { n: 'Controlorul', hp: [48, 53], m: { bilete: { n: '„Biletele la control!”', st: { expus: 2, molesit: 1 } }, pv: { n: 'Proces-verbal', d: 8, add: ['amenda', 1] }, urmareste: { n: 'Te fugărește', d: 13 } }, seq: ['bilete', 'urmareste', 'pv'] },
+  lift: { n: 'Liftul Stricat', hp: [92, 96], s: 1.15, elita: 1, m: { doarme: { n: 'Blocat între etaje', b: 8, somn: 1 }, porneste: { n: 'Pornește singur', b: 6, eu: { nervi: 1 } }, tranteste: { n: 'Trântește ușile', d: 17 }, blocaj: { n: 'Cădere de tensiune', d: 6, st: { nervi: -1, reflexe: -1 } } }, seq: ['tranteste', 'tranteste', 'blocaj'] },
+  smecher: { n: 'Șmecherul cu boxa', hp: [82, 86], s: 1.08, elita: 1, m: { volum: { n: 'Dă volumul la maximum', eu: { fudul: 2 } }, bas: { n: 'Bas în piept', d: 14 }, umar: { n: 'Umăr la umăr', d: 6, st: { expus: 2 } } }, seq: ['volum', 'umar', 'bas', 'bas'], de: 1 },
+  admin: { n: 'Administratorul', hp: [215, 215], s: 1.2, boss: 1, m: { lista: { n: 'Afișează lista de plată', add: ['intretinere', 2], b: 12 }, stampila: { n: 'Ștampilă', d: 16 }, caldura: { n: 'Oprește căldura', d: 7, st: { racit: 2, molesit: 2 } }, chitante: { n: 'Teanc de chitanțe', d: 4, x: 4 }, sedinta: { n: 'Ședință de bloc!', b: 20, eu: { nervi: 3 }, curat: 1 }, restante: { n: 'Restanțe cu penalizări', d: 24 } }, seq: ['lista', 'stampila', 'caldura', 'chitante'], seq2: ['restante', 'chitante', 'lista'] },
+  antena: { n: 'Antena', hp: [205, 205], s: 1.2, boss: 1, m: { purici: { n: 'Purici pe ecran', add: ['oboseala', 3], st: { molesit: 2 } }, zapping: { n: 'Zapping', d: 3, x: 5 }, cauta: { n: 'Caută semnal…', b: 16, eu: { nervi: 2 } }, fulger: { n: 'Semnal la maximum', d: 24 }, telenovela: { n: 'Episodul 847', d: 9, st: { expus: 2 } }, sedinta: { n: 'Schimbă satelitul!', b: 18, eu: { nervi: 2 }, curat: 1 } }, seq: ['purici', 'zapping', 'telenovela', 'cauta', 'fulger'], seq2: ['zapping', 'cauta', 'fulger', 'telenovela'] }
+};
+const LUPTE = {
+  usor: [['maidanez', 'maidanez'], ['costel'], ['tantar', 'tantar', 'tantar'], ['parcagiu']],
+  greu: [['porumbel', 'porumbel', 'porumbel'], ['parcagiu', 'porumbel'], ['bormasina'], ['controlor'], ['maidanez', 'maidanez', 'maidanez'], ['costel', 'tantar'], ['controlor', 'tantar'], ['bormasina', 'porumbel']],
+  elita: [['lift'], ['smecher']],
+  boss: [['admin'], ['antena']]
+};
+
+// Fiecare opțiune: t text, c condiție, f efect → text final
+const INTAMPLARI = [
+  { id: 'curent', n: 'Curentul', spr: 'tanti', txt: 'Două geamuri deschise pe același palier. Tanti Lenuța a încremenit în ușă: „Vine curentul, maică! Te trage la șale!”',
+    op: [{ t: 'Trece prin curent', e: 'Pierzi 7 PV. Scoți o carte din pachet.', f: async g => { g.pierde(7); await g.scoate(); return 'Te trage, dar parcă ți-a luat și o grijă de pe cap.'; } },
+      { t: 'Închide geamurile', e: 'Primești 25 de lei.', f: g => { g.bani(25); return 'Tanti îți strecoară ceva în buzunar. „Ia, să-ți iei un covrig.”'; } }] },
+  { id: 'sarmale', n: 'Miros de sarmale', spr: 'tanti', txt: 'Ușa de la apartamentul 14 e întredeschisă, iar oala fierbe încet. „Ești slab, mamă. Intră, că nu te întreabă nimeni nimic.”',
+    op: [{ t: 'Stai la masă', e: 'Recuperezi 22 PV.', f: g => { g.viata(22); return 'Trei porții. Refuzul nu a fost luat în calcul.'; } },
+      { t: 'Cere rețeta', e: '+6 PV maximi.', f: g => { g.max(6); return '„Pui cât cuprinde.” Atât scrie pe foaie, dar te simți mai puternic.'; } }] },
+  { id: 'lift', n: 'Liftul merge?!', spr: 'lift', txt: 'Ușile se deschid singure. Înăuntru, becul pâlpâie și cineva a scris pe perete „nu”.',
+    op: [{ t: 'Urcă în lift', e: 'Jumătate din șanse: un obiect. Altfel pierzi 12 PV.', f: g => { if (Math.random() < .5) { const r = g.relicva(); return `Cineva a uitat ceva pe podea: ${r}.`; } g.pierde(12); return 'Te-a lăsat la același etaj, dar mai de sus.'; } },
+      { t: 'O iei pe scări', e: 'Recuperezi 6 PV.', f: g => { g.viata(6); return 'Mișcare, aer, sănătate. Și mândria intactă.'; } }] },
+  { id: 'nunta', n: 'Nuntă în fața blocului', spr: 'costel', txt: 'Cortul ocupă toată parcarea. Muzica se aude până la terasă, iar cineva îți pune deja o farfurie în mână.',
+    op: [{ t: 'Pune plic', c: g => g.are(60), e: 'Dai 60 de lei. Primești un obiect.', f: g => { g.bani(-60); return `Nașul te îmbrățișează și îți dă la plecare: ${g.relicva()}.`; } },
+      { t: 'Intră în horă', e: 'Recuperezi 12 PV. Primești o Întreținere în pachet.', f: g => { g.viata(12); g.carte('intretinere'); return 'Ai dansat trei ore. Nota a venit pe numele tău.'; } },
+      { t: 'Treci pe lângă', e: 'Nimic.', f: () => 'Te-ai strecurat, dar melodia îți rămâne în cap.' }] },
+  { id: 'alba', n: 'Alba-neagra', spr: 'smecher', txt: 'O cutie de carton, trei pahare și un domn foarte vorbitor. „Hai, șefu’, ochiul vede, mâna ia!”',
+    op: [{ t: 'Pariază', c: g => g.are(30), e: 'Pui 30 de lei. O șansă din trei să primești 110 lei.', f: g => { g.bani(-30); if (Math.random() < 1 / 3) { g.bani(110); return 'Ai nimerit! Domnul s-a făcut mic și masa a dispărut.'; } return 'Bila nu era nicăieri. Nici domnul nu mai e.'; } },
+      { t: 'Răstoarnă cutia', e: 'Pierzi 6 PV. Primești 40 de lei.', f: g => { g.pierde(6); g.bani(40); return 'Banii au zburat, tu ai fugit, dreptatea a învins.'; } }] },
+  { id: 'ghiseu', n: 'Ghișeul 4', spr: 'controlor', txt: '„Vă trebuie dosar cu șină. Nu de-ăsta. Și o copie. Și xeroxul e la parter.”',
+    op: [{ t: 'Stai la coadă', e: 'Pierzi 5 PV. Îmbunătățești o carte.', f: async g => { g.pierde(5); await g.imbunatateste(); return 'După patru ore ai primit exact hârtia cu care ai venit, dar ștampilată.'; } },
+      { t: 'Taxă de urgență', c: g => g.are(45), e: 'Dai 45 de lei. Îmbunătățești două cărți.', f: async g => { g.bani(-45); await g.imbunatateste(); await g.imbunatateste(); return 'Rezolvat în două minute, cu tot cu copie.'; } },
+      { t: 'Revii mâine', e: 'Nimic.', f: () => 'Mâine e închis.' }] },
+  { id: 'colind', n: 'Colindătorii', spr: 'radu', txt: 'Patru copii cu căciuli prea mari au urcat până aici pe scări. Au traistă, au o stea și știu o singură strofă.',
+    op: [{ t: 'Dă-le covrigi și 20 de lei', c: g => g.are(20), e: 'Dai 20 de lei. Recuperezi 15 PV și +3 PV maximi.', f: g => { g.bani(-20); g.max(3); g.viata(15); return 'Au cântat strofa de patru ori. A fost frumos de fiecare dată.'; } },
+      { t: 'Cântă cu ei', e: 'Primești o poțiune.', f: g => `Primești din traistă: ${g.potiune()}.` }] }
+];

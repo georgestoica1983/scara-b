@@ -1,1 +1,18 @@
-# scara-b
+# Scara B
+
+Joc de cărți pe ture, în limba română: urci zece etaje, cu liftul stricat și o comandă care trebuie să ajungă caldă pe terasă. Personajele, textele și grafica sunt originale.
+
+**Joacă:** https://blocul.vercel.app/
+
+Rulează direct în browser, fără instalare: deschide `index.html`.
+
+| Fișier | Ce conține |
+|---|---|
+| `date.js` | Cărți, obiecte, poțiuni, inamici, întâmplări. Aici se reglează echilibrul. |
+| `joc.js` | Regulile, lupta, harta, salvarea |
+| `arta.js`, `img/` | Imaginile și cum sunt folosite |
+| `index.html`, `tema.css` | Ecranele și aspectul |
+| `fonturi/` | Fonturile Grenze și Alegreya Sans, cu licențele lor |
+| `atelier/` | Sursele desenelor și programul care le pictează. Nu ajunge pe site. |
+
+Orice modificare pe ramura `main` se publică automat pe site, după conectarea la Vercel.
