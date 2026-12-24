@@ -66,3 +66,6 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 .titlu .er2.a{height:min(56%,440px);left:min(68%,860px);bottom:5%}
 @media(max-width:640px){.cine{gap:10px}.cine .pan{padding:10px;font-size:15px}.cine .fig{height:150px}.cine .b{font-size:26px}.cine .rl{grid-template-columns:1fr;font-size:14px}.cine .rl .ob{width:44px}.titlu .er2.a{display:none}}
 #bar:not(.on)~#scr .sc>.bg{top:0}
+
+/* actul 2: cartierul */
+.map.a2{background-image:url(img/d_capat.webp)}.a2 .bloc{background-image:url(img/asfalt.webp);border-color:#8a8474}.a2 .acop{display:none}.a2 .rd{border-top:3px dashed #d8cba455}.a2 .rd:nth-child(2){border-top-color:#0000}.a2 .intr{background:#8a8474}.a2 .intr i{background:linear-gradient(#5a6462,#38413f)}.spr .cioara .p{animation-duration:2.2s}

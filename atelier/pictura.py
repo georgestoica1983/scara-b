@@ -91,6 +91,7 @@ if 't' in what:
         return kuw(np.clip(c,0,255),3)
     be=tex('beton',512,512,(92,100,96),.07,.03,.35);be=cv2.copyMakeBorder(be.astype(np.uint8),0,0,0,0,cv2.BORDER_WRAP).astype(np.float32)
     f=np.clip(np.minimum(np.arange(512),511-np.arange(512))/64,0,1).astype(np.float32);sw=np.roll(be,(256,256),(0,1));m=(f[:,None]*f[None,:])[...,None];scrie('beton',(be*m+sw*(1-m)).astype(np.uint8),78)
+    be=tex('asfalt',512,512,(62,66,70),.08,.03,.3);sw=np.roll(be,(256,256),(0,1));scrie('asfalt',(be*m+sw*(1-m)).astype(np.uint8),78)
     # rame de cărți: tablă emailată cu nituri, fereastră pentru ilustrație, hârtie veche
     W,H=576,816
     for n,co in{'atac':(134,34,24),'abilitate':(28,78,104),'putere':(170,112,26),'pacoste':(72,66,76)}.items():

@@ -1,6 +1,6 @@
 # Scara B
 
-Joc de cărți pe ture, în limba română: urci zece etaje, cu liftul stricat și o comandă care trebuie să ajungă caldă pe terasă. Personajele, textele și grafica sunt originale.
+Joc de cărți pe ture, în limba română, în două acte: urci zece etaje cu liftul stricat, apoi străbați cartierul până la capătul liniei tramvaiului 0. Personajele, textele și grafica sunt originale.
 
 Doi eroi: Radu, curierul (Nervi și cărți la rând) și Tanti Veta, pensionara (Sacoșe și Bârfă).
 
