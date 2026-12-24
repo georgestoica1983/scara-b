@@ -17,7 +17,10 @@ const dif = () => DIFICULTATI[S?.dif] || DIFICULTATI.normal; // cursele vechi su
 const dInamic = (m, e) => daune(Math.max(1, Math.round(m.d * dif().dm)), e.st, C.st);
 const eroul = () => S?.erou || 'radu'; // cursele vechi nu au erou salvat
 const aMea = k => !CARTI[k].e || CARTI[k].e === eroul();
-const salveaza = () => S && scrie(CHEIE, S);
+const salveaza = () => { if (!S) return; scrie(CHEIE, S); S.pachet.forEach(c => vazut('c', c.id)); S.rel.forEach(r => vazut('o', r)); S.pot.forEach(p => vazut('p', p)); };
+// albumul: c cărți, o obiecte, p poțiuni, i inamici doborâți
+const CHEIE_A = 'scara-b-album'; let ALBUM = null;
+function vazut(f, id) { if (RAPID) return; ALBUM ||= citeste(CHEIE_A) || {}; const g = ALBUM[f] ||= {}; if (!g[id]) { g[id] = 1; scrie(CHEIE_A, ALBUM); } }
 const NR = 11; // etaje: P, 1..10
 
 /* ---------- Sunet ---------- */
@@ -285,7 +288,7 @@ function raneste(e, n, i = 0, direct) { // n final
   if (e.hp <= 0) return; let r = n;
   if (!direct) { const a = Math.min(e.blk, n); e.blk -= a; r -= a; if (!r) { pluteste(e, 'Blocat', '#9cc4f2', i); SUN.bloc(); return; } }
   e.hp = Math.max(0, e.hp - r); S.stat.daune += r; pluteste(e, '-' + r, direct ? '#5cf0a0' : '#ffd23c', i); if (!direct) { SUN.lov(); anim(e.el, 'lov', 400); setTimeout(() => fx(e.el), i * 110); }
-  if (e.hp <= 0) { S.stat.dobor++; if (C.st.radio && e.st.barfa) vii().forEach(x => { pune(x.st, 'barfa', e.st.barfa); pluteste(x, 'Bârfă', '#e0b0ff', 1); }); return; }
+  if (e.hp <= 0) { S.stat.dobor++; vazut('i', e.id); if (C.st.radio && e.st.barfa) vii().forEach(x => { pune(x.st, 'barfa', e.st.barfa); pluteste(x, 'Bârfă', '#e0b0ff', 1); }); return; }
   if (e.id === 'lift' && !e.treaz) { e.treaz = 1; e.int = 'porneste'; }
   if (INAMICI[e.id].seq2 && !e.faza && e.hp <= e.max / 2) { e.faza = 1; e.int = 'sedinta'; e.k = -1; }
 }
@@ -311,7 +314,7 @@ function ctx(c, t, x) {
     heal: n => { S.hp = Math.min(S.max, S.hp + n); pluteste('eu', '+' + n, '#5cf0a0'); SUN.bun(); }, add: id => C.dec.push(noua({ id })), gratis: () => C.mana.forEach(k => k.zero = 1)
   }; return G;
 }
-let UID = 1; const noua = c => ({ ...c, uid: UID++ });
+let UID = 1; const noua = c => { vazut('c', c.id); return { ...c, uid: UID++ }; };
 
 /* ---------- Luptă: desfășurare ---------- */
 function ecranLupta() {
@@ -356,7 +359,7 @@ function joaca(c, t) {
   k.f(ctx(c, t, x)); if (k.t === 'atac') anim($('.er'), 'sar');
   if (k.t === 'abilitate') vii().forEach(e => { if (e.st.fudul && (e.fud = e.fudT === C.tura ? e.fud + 1 : 1) <= 2) { e.fudT = C.tura; pune(e.st, 'nervi', e.st.fudul); pluteste(e, 'Nervi', '#ff8a7a', 1); } });
   if (k.t !== 'putere') { delete c.zero; (k.cons ? C.cons : C.dec).push(c); }
-  C.jucate++; C.total++; if (C.st.trot && c.id !== 'trotineta') vii().forEach(e => raneste(e, daune(C.st.trot, {}, null), 2));
+  C.jucate++; C.total++; if (C.jucate > 3 && C.jucate < 7) vii().forEach(e => { if (e.st.ochi) { pune(e.st, 'nervi', e.st.ochi); pluteste(e, 'Te-am văzut!', '#ff8a7a', 1); } }); if (C.st.trot && c.id !== 'trotineta') vii().forEach(e => raneste(e, daune(C.st.trot, {}, null), 2));
   if (C.st.combo && C.jucate % 3 === 0 && c.id !== 'traseu') ctx().blkFix(C.st.combo); if (are('abonament') && C.total % 10 === 0) { C.e++; pluteste('eu', '+1 energie', '#ffd23c'); }
   bara(); if (!sfarsit()) deseneaza(); return true;
 }
@@ -367,7 +370,7 @@ async function gataTura() {
   C.mana = []; if (C.st.metal) g.blkFix(C.st.metal); if (C.st.sacose) g.blkFix(C.st.sacose); if (C.st.oala) vii().forEach(e => raneste(e, C.st.oala, 1)); if (!C.blk && are('umbrelam')) g.blkFix(6);
   scade(C.st, ['molesit', 'racit']); bara(); deseneaza(); if (sfarsit()) return; await stai(450);
   for (const e of C.en) {
-    if (e.hp <= 0) continue; e.blk = 0;
+    if (e.hp <= 0 || e.nou2 === C.tura) continue; e.blk = 0;
     if (e.st.barfa) { raneste(e, e.st.barfa, 0, true); if (!C.st.totblocul) pune(e.st, 'barfa', -1); deseneaza(); if (sfarsit()) return; await stai(380); if (L !== C) return; if (e.hp <= 0) continue; }
     const m = INAMICI[e.id].m[e.int]; pluteste(e, m.n, '#fff');
     if (m.curat) for (const k of ['expus', 'molesit', 'barfa']) delete e.st[k];
@@ -377,6 +380,8 @@ async function gataTura() {
     if (m.lei) { const p = Math.min(m.lei, S.lei); S.lei -= p; if (p) { pluteste('eu', `-${p} lei`, '#ffd23c', 2); SUN.bani(); bara(); } } if (m.da) { S.lei += m.da; pluteste('eu', `+${m.da} lei`, '#ffd23c', 2); SUN.bani(); bara(); }
     if (m.inghite) { for (let i = 0; i < m.inghite && C.tras.length; i++) C.cons.push(C.tras.pop()); pluteste('eu', 'Cărți înghițite', '#d8d3e0', 2); }
     if (m.add) { for (let i = 0; i < m.add[1]; i++) C.dec.push(noua({ id: m.add[0] })); pluteste('eu', `+${m.add[1]} ${CARTI[m.add[0]].n}`, '#d8d3e0', 2); }
+    if (m.cheama) { const r = C.en.find(x => x.id === e.id && x.hp <= 0); if (r && (C.rude = (C.rude || 0) + 1) <= 2) { Object.assign(r, { hp: Math.ceil(r.max * .7), st: {}, blk: 0, k: 0, int: 'rontaie', nou2: C.tura }); r.el?.classList.remove('mort'); pluteste(r, 'A venit vărul!', '#ffd23c'); } }
+    if (e.st.teava && e.int !== 'sparge') { await stai(260); if (L !== C) return; pluteste(e, 'Apa crește', '#7ab8cc', 2); taie(e.st.teava); pune(e.st, 'teava', 2); bara(); deseneaza(); if (sfarsit()) return; }
     if (e.st.ritual) { if (e.nou) e.nou = 0; else pune(e.st, 'nervi', e.st.ritual); }
     scade(e.st, ['expus', 'molesit']); planifica(e); deseneaza(); await stai(420); if (L !== C) return;
   }
@@ -423,7 +428,7 @@ function intentie(e) {
   if (m.b) { h += simb('bloc'); t.push(`Primește ${m.b} Apărare.`); } if (m.somn) { h = `<span style="background:#54456a;border-radius:8px">${simb('somn')}</span>`; t.push('Doarme. Se trezește dacă îl rănești.'); }
   if (m.lei) { h += simb('lei'); t.push(`Îți ia până la ${m.lei} lei.`); } if (m.da) { h += simb('lei'); t.push(`Îți cad ${m.da} lei.`); } if (m.inghite) { h += simb('carti'); t.push(`Îți înghite ${m.inghite} cărți din teancul de tras, până la finalul luptei.`); }
   if (m.vind) t.push(`Recuperează ${m.vind} PV.`);
-  if (m.eu) { h += simb('intarire'); t.push('Se întărește.'); } if (m.st) { h += simb('slabire'); t.push('Te slăbește.'); } if (m.add) { h += simb('carti'); t.push(`Îți bagă în pachet: ${CARTI[m.add[0]].n} (${m.add[1]}).`); } if (m.curat) t.push('Scapă de efectele rele.');
+  if (m.eu) { h += simb('intarire'); t.push('Se întărește.'); } if (m.st) { h += simb('slabire'); t.push('Te slăbește.'); } if (m.add) { h += simb('carti'); t.push(`Îți bagă în pachet: ${CARTI[m.add[0]].n} (${m.add[1]}).`); } if (m.cheama) { h += simb('comisia'); t.push('Dacă a căzut unul din ei, îl aduce înapoi.'); } if (m.curat) t.push('Scapă de efectele rele.');
   return [h, `${m.n}|${t.join(' ')}`];
 }
 function hud(hp, max, blk, st, nume) {
@@ -479,6 +484,20 @@ function legaCarte(el, c) {
   el.onclick = e => { if (e.detail === 0) { if (C.sel === c) joaca(c, vii()[C.tinta]); else { C.sel = c; mana_(); } } };
 }
 
+/* ---------- Album ---------- */
+function ecranAlbum(fila = 'c') {
+  ALBUM ||= citeste(CHEIE_A) || {}; const are = (f, id) => ALBUM[f]?.[id], K = Object.keys;
+  const FILE = { c: ['Cărți', K(CARTI).map(k => ['c', k])], o: ['Obiecte', [...K(RELICVE).map(k => ['o', k]), ...K(POTIUNI).map(k => ['p', k])]], i: ['Inamici', K(INAMICI).map(k => ['i', k])] };
+  const nr = l => l.filter(x => are(...x)).length, gol = '<span class="nec">?</span>';
+  const lucru = ([f, k]) => { const d = f === 'o' ? RELICVE[k] : [POTIUNI[k].n, POTIUNI[k].d], ok = are(f, k); return `<div class="obj al ${ok ? '' : 'ascuns'}">${f === 'o' ? obiect(k) : svgPot(k)}<b>${ok ? d[0] : '???'}</b>${ok ? `<small>${d[1]}</small>` : ''}</div>`; };
+  const carti = (t, l) => `<h3>${t} <small>${nr(l)} din ${l.length}</small></h3><div class="cs">${l.map(([, k]) => are('c', k) ? htmlCarte({ id: k }, {}, 'div') : `<div class="card pacoste ascuns">${gol}</div>`).join('')}</div>`;
+  const c = FILE.c[1], cu = f => c.filter(([, k]) => f(CARTI[k]));
+  const corp = fila === 'c' ? carti('Radu', cu(k => k.e === 'radu')) + carti('Tanti Veta', cu(k => k.e === 'veta')) + carti('Ale amândurora', cu(k => !k.e && k.r < 9)) + carti('Pacoste', cu(k => k.r === 9))
+    : fila === 'o' ? `<div class="cs">${FILE.o[1].map(lucru).join('')}</div>` : `<div class="cs">${FILE.i[1].map(([, k]) => `<div class="obj al ${are('i', k) ? '' : 'ascuns'}">${SPR[k]}<b>${are('i', k) ? INAMICI[k].n : '???'}</b>${INAMICI[k].boss ? '<small>Boss</small>' : INAMICI[k].elita ? '<small>Luptă grea</small>' : ''}</div>`).join('')}</div>`;
+  fereastra(`<h2>Album</h2><div class="dif" role="tablist">${K(FILE).map(k => `<button role="tab" aria-selected="${k === fila}" aria-checked="${k === fila}" data-f="${k}"><b>${FILE[k][0]}</b><span>${nr(FILE[k][1])} din ${FILE[k][1].length}</span></button>`).join('')}</div>${corp}<button class="btn" data-x>Închide</button>`);
+  mod.querySelectorAll('[data-f]').forEach(b => b.onclick = e => { e.stopPropagation(); ecranAlbum(b.dataset.f); });
+}
+
 /* ---------- Alegerea eroului ---------- */
 function ecranEroi() {
   S = null; C = null; bara(); ascundeTip(); const r = citeste(CHEIE_R)?.eroi || {}, rd = citeste(CHEIE_R)?.dif || {}, s = citeste(CHEIE); let nivel = DIFICULTATI[citeste(CHEIE_D)] ? citeste(CHEIE_D) : 'normal';
@@ -491,8 +510,8 @@ function ecranEroi() {
 /* ---------- Titlu ---------- */
 function ecranTitlu() {
   S = null; C = null; bara(); const r = citeste(CHEIE_R), s = citeste(CHEIE);
-  app.innerHTML = `<div class="titlu">${bg(blocTitlu())}<div class="er2 a">${SPR.veta}</div><div class="er2">${SPR.radu}</div><div class="cx"><h1>Scara B</h1><p>Zece etaje, liftul stricat și o comandă care trebuie să ajungă caldă pe terasă.</p><div class="bt">${s ? '<button class="btn" id="cont">Continuă cursa</button>' : ''}<button class="btn ${s ? 'alt' : ''}" id="nou">Cursă nouă</button><button class="btn alt" id="cum">Cum se joacă</button><button class="btn alt" id="son">Sunet</button></div>${r ? `<p style="margin-bottom:0">${r.vict ? `Victorii: ${r.vict}` : `Record: ${(r.et >= 20 ? locul(r.et - 20, 2) : locul(r.et, 1)).toLowerCase()}`}</p>` : ''}</div></div>`;
-  $('#nou').onclick = () => { SUN.carte(); ecranEroi(); }; $('#cum').onclick = ajutor; $('#son').onclick = ecranSunet; if (s) $('#cont').onclick = () => { S = s; SUN.bun(); reia(); };
+  app.innerHTML = `<div class="titlu">${bg(blocTitlu())}<div class="er2 a">${SPR.veta}</div><div class="er2">${SPR.radu}</div><div class="cx"><h1>Scara B</h1><p>Zece etaje, liftul stricat și o comandă care trebuie să ajungă caldă pe terasă.</p><div class="bt">${s ? '<button class="btn" id="cont">Continuă cursa</button>' : ''}<button class="btn ${s ? 'alt' : ''}" id="nou">Cursă nouă</button><button class="btn alt" id="cum">Cum se joacă</button><button class="btn alt" id="alb">Album</button><button class="btn alt" id="son">Sunet</button></div>${r ? `<p style="margin-bottom:0">${r.vict ? `Victorii: ${r.vict}` : `Record: ${(r.et >= 20 ? locul(r.et - 20, 2) : locul(r.et, 1)).toLowerCase()}`}</p>` : ''}</div></div>`;
+  $('#nou').onclick = () => { SUN.carte(); ecranEroi(); }; $('#cum').onclick = ajutor; $('#son').onclick = ecranSunet; $('#alb').onclick = () => ecranAlbum(); if (s) $('#cont').onclick = () => { S = s; SUN.bun(); reia(); };
 }
 
 /* ---------- Indicii plutitoare și taste ---------- */

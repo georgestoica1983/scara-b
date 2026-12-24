@@ -24,6 +24,8 @@ const STARI = {
   comisia: ['Comisia de scară', 'Când primești Sacoșe, aplici {n} Bârfă tuturor inamicilor.', 1],
   incuiat: ['Trei yale și un lanț', 'Apărarea nu dispare la începutul turei.', 1],
   totblocul: ['Știe tot blocul', 'Bârfa de pe inamici nu mai scade.', 1],
+  ochi: ['Cu ochii pe tine', 'După a 3-a carte jucată într-o tură, primește {n} Nervi pentru fiecare carte în plus, de cel mult 3 ori pe tură.', 1],
+  teava: ['Țeavă spartă', 'La finalul turei lui, apa te lovește cu {n}, apoi crește cu 2. Apărarea o oprește.', 1],
   fudul: ['Fudul', 'Când joci o Abilitate, primește {n} Nervi, de cel mult 2 ori pe tură.', 1]
 };
 
@@ -168,6 +170,9 @@ const INAMICI = {
   parcagiu: { n: 'Paznicul locului de parcare', hp: [44, 48], m: { scaun: { n: 'Pune scaunul', b: 9, eu: { nervi: 2 } }, loc: { n: '„Aici e locul meu!”', d: 10 }, fluier: { n: 'Fluieră', d: 6, st: { expus: 2 } } }, seq: ['loc', 'scaun', 'fluier'] },
   bormasina: { n: 'Vecinul cu bormașina', hp: [52, 57], m: { gaureste: { n: 'Găurește, e ora 7', d: 3, x: 4 }, praf: { n: 'Dărâmă un perete', d: 6, add: ['rigips', 2] }, pauza: { n: 'Pauză de țigară', b: 12 } }, seq: ['praf', 'gaureste', 'pauza', 'gaureste'] },
   controlor: { n: 'Controlorul', hp: [48, 53], m: { bilete: { n: '„Biletele la control!”', st: { expus: 2, molesit: 1 } }, pv: { n: 'Proces-verbal', d: 8, add: ['amenda', 1] }, urmareste: { n: 'Te fugărește', d: 13 } }, seq: ['bilete', 'urmareste', 'pv'] },
+  vecina: { n: 'Vecina de la 2', hp: [46, 51], m: { panda: { n: 'Dă perdeaua la o parte', b: 7, eu: { ochi: 1 } }, galeata: { n: 'Găleata cu apă', d: 8, st: { racit: 1 } }, reclama: { n: '„Vă reclam la administrație!”', d: 11 }, soptit: { n: 'Notează în caiet', b: 8, st: { molesit: 1 } } }, seq: ['panda', 'reclama', 'galeata', 'soptit'], de: 1 },
+  gandac: { n: 'Chiriaș neplătit', hp: [10, 13], s: .74, m: { rontaie: { n: 'Ronțăie', d: 4 }, valiza: { n: 'Trântește valiza', d: 6 }, rude: { n: 'Își cheamă rudele', cheama: 1, b: 4 } }, seq: ['rontaie', 'rude', 'valiza'], r: 1 },
+  mester: { n: 'Meșterul Gicu', hp: [86, 92], s: 1.08, elita: 1, m: { sparge: { n: '„Aici era o problemă”', b: 8, eu: { teava: 3 } }, cheie: { n: 'Cheia franceză', d: 11 }, scotch: { n: 'Pune scotch', b: 13, eu: { nervi: 1 } }, maine: { n: '„Revin mâine!”', d: 7, st: { molesit: 1 } } }, seq: ['sparge', 'cheie', 'maine', 'scotch'], de: 1 },
   lift: { n: 'Liftul Stricat', hp: [92, 96], s: 1.15, elita: 1, m: { doarme: { n: 'Blocat între etaje', b: 8, somn: 1 }, porneste: { n: 'Pornește singur', b: 6, eu: { nervi: 1 } }, tranteste: { n: 'Trântește ușile', d: 17 }, blocaj: { n: 'Cădere de tensiune', d: 6, st: { nervi: -1, reflexe: -1 } } }, seq: ['tranteste', 'tranteste', 'blocaj'] },
   smecher: { n: 'Șmecherul cu boxa', hp: [82, 86], s: 1.08, elita: 1, m: { volum: { n: 'Dă volumul la maximum', eu: { fudul: 2 } }, bas: { n: 'Bas în piept', d: 14 }, umar: { n: 'Umăr la umăr', d: 6, st: { expus: 2 } } }, seq: ['volum', 'umar', 'bas', 'bas'], de: 1 },
   admin: { n: 'Administratorul', hp: [186, 186], s: 1.2, boss: 1, m: { lista: { n: 'Afișează lista de plată', add: ['intretinere', 2], b: 12 }, stampila: { n: 'Ștampilă', d: 16 }, caldura: { n: 'Oprește căldura', d: 7, st: { racit: 2, molesit: 2 } }, chitante: { n: 'Teanc de chitanțe', d: 4, x: 4 }, sedinta: { n: 'Ședință de bloc!', b: 20, eu: { nervi: 3 }, curat: 1 }, restante: { n: 'Restanțe cu penalizări', d: 24 } }, seq: ['lista', 'stampila', 'caldura', 'chitante'], seq2: ['restante', 'chitante', 'lista'] },
@@ -191,9 +196,9 @@ const LUPTE2 = {
   boss: [['tramvai'], ['regina']]
 };
 const LUPTE = {
-  usor: [['maidanez', 'maidanez'], ['costel'], ['tantar', 'tantar', 'tantar'], ['parcagiu']],
-  greu: [['porumbel', 'porumbel', 'porumbel'], ['parcagiu', 'porumbel'], ['bormasina'], ['controlor'], ['maidanez', 'maidanez', 'maidanez'], ['costel', 'tantar'], ['controlor', 'tantar'], ['bormasina', 'porumbel']],
-  elita: [['lift'], ['smecher']],
+  usor: [['maidanez', 'maidanez'], ['costel'], ['tantar', 'tantar', 'tantar'], ['parcagiu'], ['gandac', 'gandac', 'gandac']],
+  greu: [['porumbel', 'porumbel', 'porumbel'], ['parcagiu', 'porumbel'], ['bormasina'], ['controlor'], ['maidanez', 'maidanez', 'maidanez'], ['costel', 'tantar'], ['controlor', 'tantar'], ['bormasina', 'porumbel'], ['vecina'], ['vecina', 'gandac'], ['maidanez', 'gandac', 'gandac']],
+  elita: [['lift'], ['smecher'], ['mester']],
   boss: [['admin'], ['antena']]
 };
 
