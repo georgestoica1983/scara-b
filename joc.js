@@ -35,6 +35,37 @@ const SUN = {
   castig: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, .2, 'square', .05, f, i * .12)), pierd: () => [392, 330, 262, 196].forEach((f, i) => ton(f, .3, 'triangle', .1, f, i * .2)), pas: () => { ton(140, .06, 'square', .05, 90); ton(160, .06, 'square', .05, 100, .13); }
 };
 
+/* ---------- Muzică ----------
+   Fișierele din sunet/ au 0,25 s înainte și 0,5 s după buclă, ca reluarea să nu se audă. */
+const PIESE = { bloc: 50.5263, lupta1: 41.7391, cartier: 55.3846, lupta2: 44.24, boss: 49.6552 };
+const CHEIE_M = 'scara-b-muzica'; let volM = citeste(CHEIE_M) ?? (sunet ? 60 : 0); const M = { buf: {}, acum: null, vrea: null, pornit: false };
+const volum = () => (volM / 100) ** 1.6 * .8;
+function contextAudio() { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && !document.hidden) AC.resume(); } catch { } return AC; }
+function opreste(s, d = .9) {
+  if (!s) return; if (s.el) { const v = s.el.volume, t0 = Date.now(), k = setInterval(() => { const f = 1 - (Date.now() - t0) / (d * 1000); if (f <= 0) { clearInterval(k); s.el.pause(); } else s.el.volume = v * f; }, 60); return; }
+  const t = AC.currentTime; s.g.gain.cancelScheduledValues(t); s.g.gain.setValueAtTime(s.g.gain.value, t); s.g.gain.linearRampToValueAtTime(0, t + d); s.n.stop(t + d + .05);
+}
+async function canta(k) {
+  if (RAPID || !M.pornit) return; M.vrea = k; const tinta = volM ? k : null; if ((M.acum?.k || null) === tinta) return;
+  if (!tinta) { opreste(M.acum, .3); M.acum = null; return; }
+  if (!contextAudio()) return;
+  try { M.buf[k] ||= fetch(`sunet/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)); await M.buf[k]; }
+  catch { // deschis direct de pe disc: redare simplă
+    if (M.vrea !== k || M.acum?.k === k || !volM) return; opreste(M.acum); const el = new Audio(`sunet/${k}.mp3`); el.loop = true; el.volume = volum(); M.acum = { k, el }; el.play().catch(() => { }); return;
+  }
+  const buf = await M.buf[k]; if (M.vrea !== k || M.acum?.k === k || !volM) return; // între timp s-a schimbat ecranul
+  opreste(M.acum); const n = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; n.buffer = buf; n.loop = true; n.loopStart = .25; n.loopEnd = .25 + PIESE[k]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volum(), t + 1.1); n.connect(g).connect(AC.destination); n.start(t, .25); M.acum = { k, n, g };
+}
+const potriveste = () => canta(C && !C.gata ? C.fel === 'boss' ? 'boss' : act() === 2 ? 'lupta2' : 'lupta1' : act() === 2 ? 'cartier' : 'bloc');
+function schimbaVolum(v) { volM = v; scrie(CHEIE_M, v); if (!v || !M.acum) return potriveste(); if (M.acum.el) M.acum.el.volume = volum(); else { const g = M.acum.g.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(volum(), t, .05); } }
+for (const ev of ['pointerup', 'keydown']) document.addEventListener(ev, () => { if (!M.pornit) { M.pornit = true; contextAudio(); potriveste(); } }, { capture: true });
+document.addEventListener('visibilitychange', () => { if (M.acum?.el) document.hidden ? M.acum.el.pause() : M.acum.el.play().catch(() => { }); if (AC) document.hidden ? AC.suspend() : AC.resume(); });
+function ecranSunet() {
+  fereastra(`<h2>Sunet</h2><div class="ajut sunet"><label for="volm"><b>Muzică</b> <span id="volt">${volM ? volM + '%' : 'oprită'}</span></label><input type="range" id="volm" min="0" max="100" step="5" value="${volM}"><button class="btn alt" id="efe" aria-pressed="${sunet}">Efecte: ${sunet ? 'pornite' : 'oprite'}</button></div><button class="btn" data-x>Gata</button>`, bara);
+  $('#volm').oninput = e => { $('#volt').textContent = +e.target.value ? e.target.value + '%' : 'oprită'; schimbaVolum(+e.target.value); };
+  $('#efe').onclick = e => { sunet = !sunet; scrie(CHEIE_S, sunet); e.target.textContent = `Efecte: ${sunet ? 'pornite' : 'oprite'}`; e.target.setAttribute('aria-pressed', sunet); SUN.carte(); };
+}
+
 /* ---------- Text ---------- */
 const cuDe = n => { const r = Math.abs(n) % 100; return Math.abs(n) >= 20 && (r === 0 || r >= 20) ? n + ' de' : '' + n; };
 const val = c => { const k = CARTI[c.id]; return c.u ? k.u : k.v; };
@@ -60,12 +91,13 @@ const cuvinte = c => { const t = CARTI[c.id].d, o = []; for (const s of ['sacose
 
 /* ---------- Bara de sus ---------- */
 function bara() {
+  potriveste();
   $('#bar').classList.toggle('on', !!S); if (!S) return;
   $('#hp').textContent = `${S.hp}/${S.max}`; $('#lei').textContent = S.lei;
   $('#et').textContent = locul(S.et).replace('Etajul', 'Et.').replace('Stația', 'St.').replace('Capăt de linie', 'Capăt');
   $('#rel').innerHTML = S.rel.map(r => `<button data-tip="${RELICVE[r][0]}|${RELICVE[r][1]}" aria-label="${RELICVE[r][0]}">${obiect(r)}</button>`).join('');
   $('#pots').innerHTML = [0, 1, 2].map(i => S.pot[i] ? `<button data-pot="${i}" data-tip="${POTIUNI[S.pot[i]].n}|${POTIUNI[S.pot[i]].d}" aria-label="Poțiune: ${POTIUNI[S.pot[i]].n}">${svgPot(S.pot[i])}</button>` : '<i></i>').join('');
-  $('#bp').innerHTML = `${simb('pachet')}<span>${S.pachet.length}</span>`; $('#bs').innerHTML = simb(sunet ? 'sunet' : 'mut');
+  $('#bp').innerHTML = `${simb('pachet')}<span>${S.pachet.length}</span>`; $('#bs').innerHTML = simb(sunet || volM ? 'sunet' : 'mut');
 }
 
 /* ---------- Ferestre ---------- */
@@ -284,7 +316,7 @@ function ecranLupta() {
   const { inam, fel } = S.cur;
   C = { fel, tura: 0, e: 0, blk: 0, st: {}, mana: [], tras: amesteca(S.pachet.map(noua)), dec: [], cons: [], jucate: 0, total: 0, primul: 1, sel: null, tinta: 0, ocupat: true, gata: false };
   C.en = inam.map((id, i) => { const d = INAMICI[id], hp = rnd(...d.hp); return { id, i, hp, max: hp, blk: 0, st: {}, k: d.r ? i % d.seq.length : 0, int: null }; });
-  C.en.forEach(planifica);
+  C.en.forEach(planifica); potriveste();
   app.innerHTML = `<div class="fight"><div class="stage ${fel === 'boss' ? 'sus' : ''}">${bg(fundal())}<div class="er" style="--lx:-12px;--sx:40px"><div class="spr">${luptator(eroul())}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div><div class="ens">${C.en.map((e, i) => `<div class="en" data-e="${i}" style="--h:${400 * (INAMICI[e.id].s || 1)}px"><div class="int"></div><div class="spr">${luptator(e.id)}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div>`).join('')}</div></div><div class="hand"></div><div class="ctl"><button class="pil" id="pt" aria-label="Teancul de tras"></button><div class="enr" data-tip="Energie|O cheltui ca să joci cărți."></div><div id="hint" aria-live="polite"></div><button class="pil" id="pd" aria-label="Teancul de decartate"></button><button class="btn" id="stop">Gata tura</button></div></div>`;
   C.en.forEach((e, i) => { e.el = app.querySelector(`[data-e="${i}"]`); e.el.onclick = () => { if (C.sel) joaca(C.sel, e); }; });
   $('#stop').onclick = gataTura; $('#pt').onclick = () => veziTeanc('De tras', C.tras); $('#pd').onclick = () => veziTeanc('Decartate', C.dec.concat(C.cons));
@@ -455,8 +487,8 @@ function ecranEroi() {
 /* ---------- Titlu ---------- */
 function ecranTitlu() {
   S = null; C = null; bara(); const r = citeste(CHEIE_R), s = citeste(CHEIE);
-  app.innerHTML = `<div class="titlu">${bg(blocTitlu())}<div class="er2 a">${SPR.veta}</div><div class="er2">${SPR.radu}</div><div class="cx"><h1>Scara B</h1><p>Zece etaje, liftul stricat și o comandă care trebuie să ajungă caldă pe terasă.</p><div class="bt">${s ? '<button class="btn" id="cont">Continuă cursa</button>' : ''}<button class="btn ${s ? 'alt' : ''}" id="nou">Cursă nouă</button><button class="btn alt" id="cum">Cum se joacă</button></div>${r ? `<p style="margin-bottom:0">${r.vict ? `Victorii: ${r.vict}` : `Record: ${(r.et >= 20 ? locul(r.et - 20, 2) : locul(r.et, 1)).toLowerCase()}`}</p>` : ''}</div></div>`;
-  $('#nou').onclick = () => { SUN.carte(); ecranEroi(); }; $('#cum').onclick = ajutor; if (s) $('#cont').onclick = () => { S = s; SUN.bun(); reia(); };
+  app.innerHTML = `<div class="titlu">${bg(blocTitlu())}<div class="er2 a">${SPR.veta}</div><div class="er2">${SPR.radu}</div><div class="cx"><h1>Scara B</h1><p>Zece etaje, liftul stricat și o comandă care trebuie să ajungă caldă pe terasă.</p><div class="bt">${s ? '<button class="btn" id="cont">Continuă cursa</button>' : ''}<button class="btn ${s ? 'alt' : ''}" id="nou">Cursă nouă</button><button class="btn alt" id="cum">Cum se joacă</button><button class="btn alt" id="son">Sunet</button></div>${r ? `<p style="margin-bottom:0">${r.vict ? `Victorii: ${r.vict}` : `Record: ${(r.et >= 20 ? locul(r.et - 20, 2) : locul(r.et, 1)).toLowerCase()}`}</p>` : ''}</div></div>`;
+  $('#nou').onclick = () => { SUN.carte(); ecranEroi(); }; $('#cum').onclick = ajutor; $('#son').onclick = ecranSunet; if (s) $('#cont').onclick = () => { S = s; SUN.bun(); reia(); };
 }
 
 /* ---------- Indicii plutitoare și taste ---------- */
@@ -481,7 +513,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', () => { if (C) { marime(); deseneaza(); } });
 $('#ihp').innerHTML = simb('inima'); $('#ilei').innerHTML = simb('lei');
-$('#bp').onclick = () => veziTeanc('Pachetul tău', S.pachet); $('#bh').onclick = ajutor; $('#bs').onclick = () => { sunet = !sunet; scrie(CHEIE_S, sunet); bara(); SUN.carte(); };
+$('#bp').onclick = () => veziTeanc('Pachetul tău', S.pachet); $('#bh').onclick = ajutor; $('#bs').onclick = ecranSunet;
 
 /* ---------- Pornire ---------- */
 function porneste(d) { if (d?.S?.harta) { S = d.S; reia(); } else ecranTitlu(); }
