@@ -1,7 +1,9 @@
 # Taie bucle din melodiile generate cu Gemini: caută două clipe care sună la fel, le lipește și le salvează pentru joc.
 import librosa,numpy as np,subprocess,sys,json,os
 SRC=sys.argv[1];OUT=sys.argv[2]
-P={'bloc':('02c5cb5e-midnight_in_the_old_block.mp3',-19),'lupta1':('639ae2fb-clash_at_the_bazaar.mp3',-16),'cartier':('ef26fef2-diminea_n_pia.mp3',-18),'lupta2':('e32708d1-bazaar_brawl.mp3',-16),'boss':('d79e9585-gilded_rage.mp3',-15.5)}
+P={'bloc':('02c5cb5e-midnight_in_the_old_block.mp3',-19),'lupta1':('639ae2fb-clash_at_the_bazaar.mp3',-16),'cartier':('ef26fef2-diminea_n_pia.mp3',-18),'lupta2':('e32708d1-bazaar_brawl.mp3',-16),'boss':('d79e9585-gilded_rage.mp3',-15.5),
+ 'institutie':('1a0d5087-after_hours_maneuver.mp3',-19),'lupta3':('1cfcfe6e-the_overdue_assessment.mp3',-16)}
+if len(sys.argv)>3:P={k:v for k,v in P.items() if k in sys.argv[3:]}
 SR=44100;H=512;s2=22050
 nz=lambda X:(X-X.mean(1,keepdims=True))/(X.std(1,keepdims=True)+1e-6)
 for k,(f,tinta) in P.items():
