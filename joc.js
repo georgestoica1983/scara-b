@@ -42,13 +42,13 @@ const SUN = {
 
 /* ---------- Muzică ----------
    Fișierele din sunet/ au 0,25 s înainte și 0,5 s după buclă, ca reluarea să nu se audă. */
-const PIESE = { bloc: 44.6512, lupta1: 55.3846, cartier: 61.2766, lupta2: 51.4286, boss: 58.7755 };
-const CHEIE_M = 'scara-b-muzica'; let volM = citeste(CHEIE_M) ?? (sunet ? 60 : 0); const M = { buf: {}, acum: null, vrea: null, pornit: false };
+const PIESE = { bloc: 66.2824, lupta1: 56.4705, cartier: 49.5540, lupta2: 52.3636, boss: 90.6667 };
+const CHEIE_M = 'scara-b-muzica'; let volM = citeste(CHEIE_M) ?? (sunet ? 60 : 0); const M = { poz: {}, buf: {}, acum: null, vrea: null, pornit: false };
 const volum = () => (volM / 100) ** 1.6 * .8;
 function contextAudio() { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && !document.hidden) AC.resume(); } catch { } return AC; }
 function opreste(s, d = .9) {
   if (!s) return; if (s.el) { const v = s.el.volume, t0 = Date.now(), k = setInterval(() => { const f = 1 - (Date.now() - t0) / (d * 1000); if (f <= 0) { clearInterval(k); s.el.pause(); } else s.el.volume = v * f; }, 60); return; }
-  const t = AC.currentTime; s.g.gain.cancelScheduledValues(t); s.g.gain.setValueAtTime(s.g.gain.value, t); s.g.gain.linearRampToValueAtTime(0, t + d); s.n.stop(t + d + .05);
+  const t = AC.currentTime; M.poz[s.k] = (t - s.t) % PIESE[s.k]; s.g.gain.cancelScheduledValues(t); s.g.gain.setValueAtTime(s.g.gain.value, t); s.g.gain.linearRampToValueAtTime(0, t + d); s.n.stop(t + d + .05);
 }
 async function canta(k) {
   if (RAPID || !M.pornit) return; M.vrea = k; const tinta = volM ? k : null; if ((M.acum?.k || null) === tinta) return;
@@ -59,7 +59,9 @@ async function canta(k) {
     if (M.vrea !== k || M.acum?.k === k || !volM) return; opreste(M.acum); const el = new Audio(`sunet/${k}.mp3`); el.loop = true; el.volume = volum(); M.acum = { k, el }; el.play().catch(() => { }); return;
   }
   const buf = await M.buf[k]; if (M.vrea !== k || M.acum?.k === k || !volM) return; // între timp s-a schimbat ecranul
-  opreste(M.acum); const n = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; n.buffer = buf; n.loop = true; n.loopStart = .25; n.loopEnd = .25 + PIESE[k]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volum(), t + 1.1); n.connect(g).connect(AC.destination); n.start(t, .25); M.acum = { k, n, g };
+  opreste(M.acum); const n = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; n.buffer = buf; n.loop = true; n.loopStart = .25; n.loopEnd = .25 + PIESE[k]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volum(), t + 1.1); n.connect(g).connect(AC.destination); const p = k === 'bloc' || k === 'cartier' ? M.poz[k] || 0 : 0; // harta continuă de unde a rămas
+  n.start(t, .25 + p); M.acum = { k, n, g, t: t - p };
+  for (const q in M.buf) if (q !== k && q !== 'bloc' && q !== 'cartier') delete M.buf[q]; // pe telefon, memoria contează
 }
 const potriveste = () => canta(C && !C.gata ? C.fel === 'boss' ? 'boss' : act() === 2 ? 'lupta2' : 'lupta1' : act() === 2 ? 'cartier' : 'bloc');
 function schimbaVolum(v) { volM = v; scrie(CHEIE_M, v); if (!v || !M.acum) return potriveste(); if (M.acum.el) M.acum.el.volume = volum(); else { const g = M.acum.g.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(volum(), t, .05); } }
