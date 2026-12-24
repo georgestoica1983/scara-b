@@ -3,26 +3,39 @@
 const D2 = Math.PI / 180, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), un = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / D2;
 const rotp = (p, a, o) => { const c = Math.cos(a * D2), s = Math.sin(a * D2); return [o[0] + p[0] * c - p[1] * s, o[1] + p[0] * s + p[1] * c]; };
 const G = (s, x, y, r = 0, k = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
-const L_ = (d, c = '#0008', w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, F_ = (d, c) => `<path d="${d}" fill="${c}"/>`, C_ = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const TUS = '#1c1412'; let tus = true; // tus = false când funcțiile desenează decoruri
+const contur = (c, w = 3.2) => tus && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? ` stroke="${TUS}" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke"` : '';
+const L_ = (d, c = '#0008', w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, F_ = (d, c, w) => `<path d="${d}" fill="${c}"${contur(c, w)}/>`, C_ = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${r > 5 ? contur(c, r > 9 ? 3.2 : 2.2) : ''}/>`;
 function ik(a, b, l1, l2, ind) {
   let d = dist(a, b); const R = l1 + l2 - 1; if (d > R) { b = [a[0] + (b[0] - a[0]) * R / d, a[1] + (b[1] - a[1]) * R / d]; d = R; }
   const A = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) * ind, u = Math.atan2(b[1] - a[1], b[0] - a[0]) + A;
   return [[a[0] + Math.cos(u) * l1, a[1] + Math.sin(u) * l1], b];
 }
-function seg(a, b, w1, w2, c) { const u = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2, x = Math.cos(u), y = Math.sin(u); return `<path d="M${a[0] + x * w1 / 2} ${a[1] + y * w1 / 2}L${b[0] + x * w2 / 2} ${b[1] + y * w2 / 2}A${w2 / 2} ${w2 / 2} 0 0 0 ${b[0] - x * w2 / 2} ${b[1] - y * w2 / 2}L${a[0] - x * w1 / 2} ${a[1] - y * w1 / 2}A${w1 / 2} ${w1 / 2} 0 0 0 ${a[0] + x * w1 / 2} ${a[1] + y * w1 / 2}Z" fill="${c}"/>`; }
-// mâini, în local: încheietura la 0,0, degetele spre +x
+function forma(a, b, w1, w2, drept) { // membru conic; capătul din spre b poate fi tăiat drept (manșetă)
+  const u = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2, x = Math.cos(u), y = Math.sin(u);
+  return `M${a[0] + x * w1 / 2} ${a[1] + y * w1 / 2}L${b[0] + x * w2 / 2} ${b[1] + y * w2 / 2}${drept ? 'L' : `A${w2 / 2} ${w2 / 2} 0 0 0 `}${b[0] - x * w2 / 2} ${b[1] - y * w2 / 2}L${a[0] - x * w1 / 2} ${a[1] - y * w1 / 2}A${w1 / 2} ${w1 / 2} 0 0 0 ${a[0] + x * w1 / 2} ${a[1] + y * w1 / 2}Z`;
+}
+// mai multe segmente din aceeași bucată: întâi tușul tuturor, apoi culoarea, ca încheietura să nu fie tăiată de linie
+const lant = l => l.map(q => `<path d="${forma(...q)}" fill="${TUS}" stroke="${TUS}" stroke-width="3.2" stroke-linejoin="round"/>`).join('') + l.map(q => `<path d="${forma(...q)}" fill="${q[5]}"/>`).join('');
+const seg = (a, b, w1, w2, c) => lant([[a, b, w1, w2, 0, c]]);
+const catre = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+// mâini: încheietura la 0,0, degetele spre +x
+const deget = (x0, y0, x1, y1, w, t) => lant([[[x0, y0], [x1, y1], w, w * .82, 0, t]]);
 const MANI = {
-  pumn: t => F_('M-6-9Q4-14 16-13 26-12 27-2 28 10 18 12 4 14-6 9Z', t) + L_('M17-12q6 5 9 5M18-4q6 1 9 1M17 4q5 2 9 1M4-2q8 0 10 7 0 5-6 5', '#0009', 2.4),
-  palma: t => F_('M-6-8Q4-14 14-13L36-17q5 1 3 6L22-6 42-6q5 2 1 6L22 1 38 6q4 4-1 6L18 8 28 15q2 5-4 5Q8 16-6 9Z', t) + F_('M4-10Q8-24 16-27q6 0 3 7L14-9Z', t) + L_('M4-4q7 3 6 10', '#0006', 2.2),
-  arata: t => F_('M-6-9Q4-14 16-13L44-11q5 3 0 7L24-3Q27 10 16 12 4 13-6 9Z', t) + L_('M22-3h-8M23 3h-8M4-1q8 0 10 6', '#0009', 2.4)
+  pumn: t => F_('M-7-8Q2-13 14-12L22-10 22 11Q10 14 0 12L-7 8Z', t) + [0, 1, 2, 3].map(j => deget(16, -9 + j * 6, 24 - (j === 3 ? 3 : 0), -9 + j * 6, 7, t)).join('') + deget(3, -5, 16, -3, 7.6, t),
+  palma: t => deget(14, -8, 37, -17, 7.4, t) + deget(16, -3, 43, -6, 7.6, t) + deget(16, 3, 41, 5, 7.4, t) + deget(13, 9, 33, 15, 6.8, t) + deget(4, -7, 14, -25, 7.8, t) + F_('M-7-8Q4-13 16-12 22-4 20 6 18 13 8 14L-7 8Z', t) + `<path d="M4-10L18-9 19 8 8 12-2 6-2-6Z" fill="${t}"/>`,
+  arata: t => deget(16, -8, 45, -10, 7.6, t) + F_('M-7-8Q2-13 14-12L22-10 22 11Q10 14 0 12L-7 8Z', t) + [1, 2, 3].map(j => deget(16, -9 + j * 6, 23 - (j === 3 ? 3 : 0), -9 + j * 6, 7, t)).join('') + deget(3, -4, 17, -1, 7.6, t)
 };
 function brat(u, b, o) {
-  const [c, m] = ik(u, b, o.l1, o.l2, o.i), a = un(c, m), [w1, w2, w3] = o.w; const end = [c[0] + (m[0] - c[0]) * .8, c[1] + (m[1] - c[1]) * .8];
-  return { s: (o.scurt ? seg(c, m, w2 * .8, w3, o.ten) + seg(u, [u[0] + (c[0] - u[0]) * .7, u[1] + (c[1] - u[1]) * .7], w1, w2 * 1.15, o.c) + '' : seg(u, c, w1, w2, o.c) + seg(c, end, w2, w3 * 1.25, o.c)) + (o.scurt ? '' : seg([c[0] + (m[0] - c[0]) * .74, c[1] + (m[1] - c[1]) * .74], end, w3 * 1.36, w3 * 1.36, o.man || o.c)) + (o.scurt ? '' : G(L_('M-9-7q8 4 6 12M-3-10q9 5 9 13', '#0008', 2.6), c[0], c[1], un(u, c))), m, a, h: G(MANI[o.mana || 'pumn'](o.ten), m[0], m[1], a, o.km || 1) };
+  const [c, m] = ik(u, b, o.l1, o.l2, o.i), a = un(c, m), [w1, w2, w3] = o.w, cut = catre(c, m, .82), cuta = G(L_('M-6-8q8 4 6 13', '#0006', 2.4), c[0], c[1], un(u, c));
+  const s = o.scurt ? lant([[u, c, w2 * .84, w2 * .8, 0, o.ten], [c, m, w2 * .8, w3 * .86, 0, o.ten]]) + lant([[u, catre(u, c, .72), w1, w2 * 1.24, 1, o.c]])
+    : lant([[u, c, w1, w2, 0, o.c], [c, cut, w2, w3 * 1.22, 1, o.c]]) + cuta + lant([[catre(c, m, .72), catre(c, m, .86), w3 * 1.4, w3 * 1.4, 1, o.man || o.c]].map(q => [q[0], q[1], q[2], q[3], 1, q[5]]));
+  return { s, m, a, h: G(MANI[o.mana || 'pumn'](o.ten), m[0], m[1], a, o.km || 1) };
 }
+const PANTOF = (c, t) => F_('M12-25Q18-12 18 4H-37Q-38-6-26-10-14-14-11-25Z', c) + F_('M18 2V9Q18 13 14 13H-34Q-39 13-39 7L-37 2Q-8 7 18 2Z', t || '#1a1512') + L_('M-19-9l6 5M-13-14l6 5', '#fff7', 2.2);
 function picior(u, f, o) {
-  const [g, m] = ik(u, [f[0], f[1] - 12], o.l1, o.l2, o.i); const [w1, w2, w3] = o.w, k = o.kp || 1;
-  return G(o.pantof || F_('M15-20L19 6Q19 12 12 12H-32Q-40 11-38 3-34-7-16-10L-13-20Z', o.cp) + F_('M20 6v6H-38l1-6z', o.talpa || '#1a1512') + L_('M-16-9l8 6M-9-12l8 6', '#fff6', 2.4), m[0], m[1], f[2] || 0, k) + seg(u, g, w1, w2, o.c) + seg(g, m, w2, w3, o.c) + G(L_('M-10-6q9 3 8 10M-2-11q9 5 9 14', '#0007', 2.6), g[0], g[1], un(u, g)) + L_(`M${m[0] - w3 * .4} ${m[1] - 14}q${w3 * .4} 7 ${w3 * .8} 1`, '#0007', 2.6) + (o.dunga ? L_(`M${u[0] + 8} ${u[1] + 14}L${g[0] + 6} ${g[1]}L${m[0] + 5} ${m[1] - 6}`, o.dunga, 4) : '');
+  const [g, m] = ik(u, [f[0], f[1] - 12], o.l1, o.l2, o.i), [w1, w2, w3] = o.w, jos = catre(g, m, .87);
+  return G(o.pantof || PANTOF(o.cp, o.talpa), m[0], m[1], f[2] || 0, o.kp || 1) + lant([[u, g, w1, w2, 0, o.c], [g, jos, w2, w3 * 1.08, 1, o.c]]) + G(L_('M-6-8q9 4 7 14', '#0006', 2.6), g[0], g[1], un(u, g)) + (o.dunga ? L_(`M${u[0] + 8} ${u[1] + 14}L${g[0] + w2 * .22} ${g[1]}L${jos[0] + 4} ${jos[1] - 2}`, o.dunga, 3.6) : '');
 }
 // cap 3/4 spre stânga; gâtul la 0,0
 const NAS = { coroiat: 'M-26-60Q-46-56-58-34-52-26-44-30-38-25-26-30Z', borcanat: 'M-28-54Q-42-52-54-42-60-28-46-25-34-22-26-30Z', drept: 'M-29-57L-49-36Q-47-28-28-30Z', turtit: 'M-28-54Q-38-46-48-40-52-28-40-26L-26-29Z' };
@@ -34,7 +47,7 @@ function cap(o, e) {
   return G((o.sub || '') + F_('M-15-18L-20 16H26L24-22Z', t) + F_('M-12-8Q8 4 25-10L26 6-14 10Z', '#0005')
     + F_(`M26-14Q46-54 26-82 6-100-20-94-40-86-40-62L-45-50-43-30-${41 + j}-14Q-${38 + j} ${3 + j * .4}-20 ${7 + j * .4}-6 ${9 + j * .3} 8 1Z`, t) + F_('M-42-58Q-30-68-18-58L-19-45Q-32-40-42-47ZM-16-58Q-2-68 14-58L10-44Q-4-40-15-46Z', '#4a1c1466')
     + (o.umbra ? F_(`M-44-30Q-34-22-24-30-6-22 14-34L10-2Q-4 9-20 7-38 5-42-14Z`, o.umbra) : '') + F_('M20-54q14-7 15 6 0 16-11 17z', t) + L_('M24-48q7 0 5 9', '#0007', 2.6)
-    + x + L_('M-40-42q8 5 17 1M-12-41q9 5 19 0', '#5a231888', 2.6) + L_('M-46-33Q-48-22-44-16M-2-32Q8-24 4-12', '#5a231899', 3) + (o.fard || '') + g + F_(NAS[o.nas || 'drept'], t) + L_('M-44-29q5-4 9 1', '#3a1410', 3) + (o.must || '') + L_(spr, o.spr || '#1d1310', o.gs || 6.5) + (o.fata || '') + (o.par || ''), o.x, o.y, o.r, o.k || 1);
+    + x + L_('M-11-40q9 4 17 0', '#5a231866', 2.2) + L_('M0-30Q8-22 5-13', '#5a231888', 2.6) + (o.fard || '') + g + F_(NAS[o.nas || 'drept'], t) + L_('M-44-29q5-4 9 1', '#3a1410', 3) + (o.must || '') + L_(spr, o.spr || '#1d1310', o.gs || 6.5) + (o.fata || '') + (o.par || ''), o.x, o.y, o.r, o.k || 1);
 }
 function fig(d, i) {
   const p = d.poz[i], t = d.tors, h = p.h, at = q => rotp(q, p.l, h), sN = at([t.sw * .72, -t.tl * .84]), sF = at([-t.sw * .72, -t.tl * .86]), gat = at([t.gx || -4, -t.tl]);
@@ -45,7 +58,7 @@ function fig(d, i) {
   const u = f => f ? f(K) : '';
   return u(d.fundal) + G('', 0, 0) + (d.inF === 'sub' ? '' : '') + FF.s + (d.pF ? G(d.pF(i), FF.m[0], FF.m[1], p.rF ?? FF.a) : '') + FF.h + u(d.spate)
     + picior([h[0] - hw * .45, h[1]], p.pf, { ...po, c: d.pantF || d.pic.c }) + picior([h[0] + hw * .45, h[1]], p.pn, po) + G(u(d.poale), h[0], h[1], p.l)
-    + G(F_(trunchi, t.c) + (t.det ? t.det(tl, sw, hw, i) : '') + L_(`M${sw * .5} ${-tl * .62}q-8 12-22 14M${hw * .7} ${-tl * .2}q-14 10-30 8M${-sw * .6} ${-tl * .6}q6 12 16 13`, '#0006', 3), h[0], h[1], p.l)
+    + G(F_(trunchi, t.c) + (t.det ? t.det(tl, sw, hw, i) : '') + L_(`M${hw * .75} ${-tl * .22}q-10 9-22 8`, '#0005', 2.6), h[0], h[1], p.l)
     + cap({ ...d.cap, ten: d.ten, x: gat[0], y: gat[1], r: p.c }, i) + u(d.guler) + (d.pN ? G(d.pN(i), N.m[0], N.m[1], p.rN ?? N.a) : '') + (d.nSub ? N.h + N.s : N.s + N.h) + u(d.fata);
 }
 const FIG = {
@@ -54,7 +67,7 @@ const FIG = {
     cap: { nas: 'drept', umbra: '#6a3a2a55', k: .84, spr: '#2a1810', fard: L_('M-30-26l-7 8', '#8a3a2a', 2.4), par: F_('M28-24Q46-60 24-90 0-112-28-98-48-86-44-66L-34-70Q-10-80 14-68L18-40 20-18Z', '#d9a428') + F_('M-50-72Q-20-92 20-72L18-60Q-14-76-46-60Z', '#33302e') + F_('M-10-104Q14-108 26-88L18-84Q6-98-12-98Z', '#a83020') + L_('M16-34Q6 0-14 4', '#241a18', 4) },
     guler: K => { const [x, y] = K.gat, v = K.i === 1 ? [70, -8, 104, 12] : K.i === 2 ? [-50, -30, -72, -6] : [58, 16, 82, 44]; return F_(`M${x - 24} ${y - 2}Q${x} ${y + 14} ${x + 28} ${y - 8}L${x + v[0]} ${y + v[1]} ${x + v[2]} ${y + v[3]} ${x + v[0] - 8} ${y + v[1] + 22} ${x + 22} ${y + 10}Q${x} ${y + 26} ${x - 26} ${y + 12}Z`, '#2f7a70') + L_(`M${x - 16} ${y + 6}Q${x + 4} ${y + 14} ${x + 26} ${y}`, '#0007', 3); },
     spate: K => { const [x, y] = K.at([30, -86]); return G(F_('M-6-8L62-20 70 72 0 84Z', '#8a2032') + F_('M-6-8L62-20 64-4-5 9Z', '#c84a5a') + F_('M52-18L62-20 70 72 60 74Z', '#4a1018') + F_('M12 24L46 18 49 50 15 56Z', '#e8d9b0') + L_('M42 37l-8 9-13-18', '#8a2032', 6) + L_('M2 18L66 8', '#4a1018', 4), x, y, K.p.l); },
-    poz: [{ h: [196, 236], l: -6, c: 4, n: [150, 176], f: [122, 152], pn: [232, 358, 0], pf: [150, 362, 0], iN: 1, iF: 1 }, { h: [172, 244], l: -26, c: 12, n: [208, 214], f: [40, 140], pn: [262, 354, 24], pf: [108, 362, 0], mF: 'palma', iN: 1, iF: 1 }, { h: [206, 240], l: 20, c: 16, n: [172, 132], f: [146, 170], pn: [240, 362, 0], pf: [164, 352, -20], mN: 'palma', iF: 1 }] },
+    poz: [{ h: [196, 236], l: -6, c: 4, n: [138, 190], f: [106, 160], pn: [232, 362, 0], pf: [150, 362, 0], iN: -1, iF: -1 }, { h: [172, 244], l: -26, c: 12, n: [208, 214], f: [40, 140], pn: [262, 354, 24], pf: [108, 362, 0], mF: 'palma', iN: 1, iF: 1 }, { h: [206, 240], l: 20, c: 16, n: [172, 132], f: [146, 170], pn: [240, 362, 0], pf: [164, 352, -20], mN: 'palma', iF: 1 }] },
   parcagiu: { ten: '#c58a64', brat: { l1: 46, l2: 46, w: [38, 31, 22], man: '#24406e' }, pic: { l1: 56, l2: 56, w: [48, 38, 30], c: '#2f5590', cp: '#8a8070', dunga: '#c8ccd0' }, pantF: '#24406e',
     tors: { tl: 96, sw: 52, hw: 38, burta: 18, spate: 8, c: '#2f5590', gx: -12, det: (tl, sw, hw) => F_(`M${-hw - 16} 6Q${-sw - 14} -50 ${-sw + 2} ${-tl * .88}L-28 ${-tl - 4}-14 14ZM${hw} 10Q${sw + 8} -50 ${sw} ${-tl * .86}L22 ${-tl - 4} 2 14Z`, '#b8c42c') + F_(`M${-sw - 13} -42L-20 -36-18 -24${-sw - 12} -30ZM6 -36L${sw + 5} -42 ${sw + 4} -30 5 -24Z`, '#e4e4d4') + L_(`M-20 ${-tl}Q-8 -60 6 ${-tl}`, '#e4dcc0', 3) + F_('M-14-66l14-4 3 9-14 4z', '#d0d4d6') },
     cap: { nas: 'borcanat', falca: 6, umbra: '#5a342a66', k: .9, gs: 9, must: F_('M-58-24Q-46-36-32-28-16-36 4-20-10-12-30-20-46-12-58-24Z', '#2a1a12'), par: F_('M34-50Q42-88 8-100-34-104-44-74L-42-66 34-62Z', '#28395e') + F_('M-40-78Q-66-76-82-60-60-60-36-66Z', '#1a2540') + F_('M22-62l12 0-2 26-8-2z', '#4a3a30') },
@@ -70,7 +83,7 @@ const FIG = {
     poale: K => { const v = K.i === 1 ? 46 : K.i === 2 ? -16 : 16; return F_(`M-26-6L26-6 ${40 + v} 84 ${22 + v * .7} 78 ${8 + v * .6} 90 ${-2} 30 -20 80 -38 74Z`, '#2c3d68') + L_(`M10 6L${18 + v * .7} 70M-22 8L-30 66`, '#0007', 3); },
     cap: { nas: 'coroiat', umbra: '#5a3a3044', k: .82, fata: L_('M-50-55h26v13h-24zM-16-55h26l-2 13h-22zM-24-52h8', '#14100e', 4), par: F_('M34-52L40-86Q10-108-34-96L-48-68Z', '#1f2a48') + F_('M-50-72L36-60 35-50-48-61Z', '#14100e') + F_('M-44-66Q-68-64-80-50-60-50-38-56Z', '#14100e') + C_(-22, -82, 7, '#d8a83c') + F_('M26-54h9l-3 22-8-2z', '#6a6664') },
     pF: i => F_('M-6-18H34V16H-6Z', '#2a2826') + F_('M2-12H26V0H2Z', '#9ed8a0') + L_('M4 6h4M13 6h4M22 6h4M4 11h4M13 11h4M22 11h4', '#d8d4c4', 3) + (i === 1 ? F_('M34-14Q70-40 96-10T150-14L148 8Q120 24 92 10T34 12Z', '#e4dcc0') + L_('M50-10Q74-22 92 0M106 0Q124 10 140 0', '#8a1c1c', 3) : F_('M34-14Q60-18 62 6T52 50L36 44Q46 22 34 12Z', '#e4dcc0') + L_('M44-4q8 4 6 14M50 20l-6 16', '#8a1c1c', 3)),
-    poz: [{ h: [212, 226], l: -8, c: 8, n: [236, 204], f: [118, 146], rF: 200, pn: [236, 362, 0], pf: [186, 362, 0], iN: -1, iF: 1 }, { h: [196, 236], l: -28, c: 22, n: [90, 172], f: [82, 128], rF: 184, pn: [272, 356, 18], pf: [130, 362, 0], mN: 'arata', iN: -1, iF: 1 }, { h: [222, 232], l: 18, c: 18, n: [286, 160], f: [150, 116], rF: 250, pn: [252, 362, 0], pf: [186, 352, -18], mN: 'palma', iN: -1 }] },
+    poz: [{ h: [212, 226], l: -8, c: 8, n: [236, 204], f: [118, 146], rF: 200, pn: [236, 362, 0], pf: [186, 362, 0], iN: -1, iF: 1 }, { h: [196, 236], l: -28, c: 22, n: [90, 172], f: [82, 128], rF: 184, pn: [272, 356, 18], pf: [130, 362, 0], mN: 'arata', iN: -1, iF: 1 }, { h: [222, 232], l: 18, c: 18, n: [268, 200], f: [150, 116], rF: 250, pn: [252, 362, 0], pf: [186, 352, -18], mN: 'palma', iN: -1 }] },
   costel: { ten: '#d08a68', brat: { l1: 48, l2: 50, w: [36, 30, 22], man: '#c8a03c' }, pic: { l1: 60, l2: 60, w: [44, 32, 30], c: '#cdbd94', cp: '#5a2a1a' }, pantF: '#a89a74',
     tors: { tl: 100, sw: 44, hw: 34, burta: 30, spate: 6, c: '#6a3288', gx: -8, det: (tl, sw, hw) => F_(`M-34 ${-tl - 2}L-26 -22 12 ${-tl - 4}Z`, '#d08a68') + L_('M-24-78q5 5 10 1M-18-64q5 4 9 0M-14-84q4 4 8 1', '#6a5a5a', 2.6) + L_(`M-32 ${-tl + 6}Q-18 -56 8 ${-tl + 4}`, '#d8a83c', 4) + F_(`M-36 ${-tl}L-24 -26-46 -62ZM14 ${-tl - 6}L-18 -26 28 -68Z`, '#8a4aac') + F_('M-54-42l8 6-7 8-8-6zM8-40l9 6-8 8-8-6zM-40-12l8 6-7 7-8-6zM20-14l8 6-7 7-8-6z', '#d8a83c') + F_(`M${-hw - 8} 4Q0 20 ${hw} 6v9Q0 28 ${-hw - 4} 14Z`, '#2a1a14') + F_('M-34 6h14v12h-14z', '#d8a83c') },
     fundal: K => { const k = K.i === 1 ? 1.06 : 1; return G(F_('M-34-120H40V0H-34Z', '#2a2624') + F_('M26-120H40V0H26Z', '#14110f') + C_(-2, -92, 17, '#8a8a80') + C_(-2, -92, 8 * k, '#1a1614') + C_(-2, -40, 27, '#8a8a80') + C_(-2, -40, 15 * k, '#1a1614') + (K.i === 1 ? L_('M-46-118q-16 24 0 48M-58-128q-24 34 0 68M52-118q14 24 0 48', '#d8a83c', 5) : ''), 312, 364, 0, k); },
@@ -105,7 +118,7 @@ const FIG = {
 // ---- animale și lucruri ----
 function maidanez(i) {
   const c = '#a06a3a', d = '#6a3e20', q = [[0, 0, 0], [-34, 8, 0], [8, 6, 0]][i], g = i === 1;
-  const lab = (x, y, fx, fy, cc, k) => { const [a, b] = ik([x, y], [fx, fy - 8], 46, 48, k); return seg([x, y], a, 38, 22, cc) + seg(a, b, 21, 13, cc) + F_(`M${b[0] + 9} ${b[1] - 6}l3 14H${b[0] - 22}q-4-10 12-13z`, cc) + L_(`M${b[0] - 14} ${b[1] + 7}v-6M${b[0] - 7} ${b[1] + 7}v-6`, '#0008', 2.4); };
+  const lab = (x, y, fx, fy, cc, k) => { const [a, b] = ik([x, y], [fx, fy - 8], 46, 48, k); return lant([[[x, y], a, 38, 22, 0, cc], [a, b, 21, 13, 0, cc]]) + F_(`M${b[0] + 9} ${b[1] - 6}l3 14H${b[0] - 22}q-4-10 12-13z`, cc) + L_(`M${b[0] - 14} ${b[1] + 7}v-6M${b[0] - 7} ${b[1] + 7}v-6`, '#0008', 2.4); };
   const X = q[0], Y = q[1];
   const capd = F_('M20-46L34-92 48-44Z', d) + F_('M-6-42Q-2-84 26-70L30-40Z', c) + F_('M34 40Q64-6 40-40 14-62-22-46-36-34-42-18L-96 0Q-108 8-100 20L-56 26Q-34 52 34 40Z', c) + F_('M-42-18L-96 0Q-108 8-100 20L-56 26Q-34 8-42-18Z', '#d8c09a') + F_('M-108-4Q-104-14-90-10-84 0-96 8-108 8-108-4Z', '#1a1210')
     + (g ? F_('M-98 18L-52 24-30 30-44 60Q-70 62-88 46Z', '#4a1014') + F_('M-96 18l5 14 6-13zM-80 20l5 13 6-12zM-64 22l5 11 6-9zM-84 46l6-13 6 14zM-66 54l5-14 7 12z', '#f0e6cc') + F_('M-88 46Q-68 64-40 58L-44 70Q-72 74-90 56Z', c) : F_('M-98 16L-54 25-60 36Q-80 38-94 30Z', '#4a1014') + F_('M-94 17l4 11 5-10zM-78 20l4 10 5-9zM-64 23l3 9 5-7z', '#f0e6cc'))
@@ -126,7 +139,7 @@ function porumbel(i) {
 function tantar(i) {
   const X = [0, -44, 4][i], Y = [0, 10, 0][i], r = [0, -18, 26][i], w = i === 1 ? -14 : 0;
   return G(L_('M-6 14Q-52 30-60 78L-74 104M8 20Q-14 52-10 92L-24 116M24 20Q40 56 34 92L48 116M36 14Q74 40 78 74L98 96', '#2a1f2c', 6) + G(F_('M0 0Q36-92 128-96 150-70 96-34 40-6 0 0Z', '#b8d4d8aa') + L_('M8-6Q56-60 124-84M30-16Q70-40 116-54M60-22L104-88', '#3a4a50aa', 3), 14, -14, w) + G(F_('M0 0Q56-60 144-28 150 0 90 6 30 12 0 0Z', '#d0e6e8aa') + L_('M8-2Q70-28 138-16M60-20l24 22', '#3a4a50aa', 3), 20, -8, w)
-    + F_('M26-10Q86-16 140 58 96 62 40 30Z', '#a81c26') + F_('M62-4l14 8-12 36-16-8zM92 14l12 10-8 32-15-5zM116 34l11 12-4 14-12-1z', '#4a0c14') + F_('M-18-12Q8-44 40-18 50 18 14 28-22 24-18-12Z', '#5a4a68') + L_('M0-26l-4-12M14-30l0-12M28-26l6-11', '#2a1f2c', 4) + C_(-34, 4, 25, '#6e5c80') + F_('M-52 8L-130 58-126 63-44 24Z', '#1e161e') + L_('M-44 22l-30 34M-36 26l-14 34', '#1e161e', 4) + C_(-42, -4, 13, '#c83a2a') + (i === 2 ? L_('M-50-11l14 14M-36-11l-14 14', '#140c08', 4) : C_(-46, -3, 4.6, '#140c08')) + L_('M-60-18L-28-12', '#1e161e', 6) + L_('M-34-20Q-46-52-76-58M-26-20Q-24-54-44-72', '#2a1f2c', 4), 190 + X, 214 + Y, r, 1.05);
+    + F_('M26-10Q86-16 140 58 96 62 40 30Z', '#a81c26') + F_('M62-4l14 8-12 36-16-8zM92 14l12 10-8 32-15-5zM116 34l11 12-4 14-12-1z', '#4a0c14') + F_('M-18-12Q8-44 40-18 50 18 14 28-22 24-18-12Z', '#5a4a68') + L_('M0-26l-4-12M14-30l0-12M28-26l6-11', '#2a1f2c', 4) + C_(-34, 4, 25, '#6e5c80') + F_('M-54 10L-128 60-126 63-48 20Z', '#3a2c3a') + L_('M-44 22l-30 34M-36 26l-14 34', '#1e161e', 4) + C_(-42, -4, 13, '#c83a2a') + (i === 2 ? L_('M-50-11l14 14M-36-11l-14 14', '#140c08', 4) : C_(-46, -3, 4.6, '#140c08')) + L_('M-60-18L-28-12', '#1e161e', 6) + L_('M-34-20Q-46-52-76-58M-26-20Q-24-54-44-72', '#2a1f2c', 4), 190 + X, 214 + Y, r, 1.05);
 }
 function lift(i) {
   const g = [16, 46, 24][i], rr_ = [0, -5, 7][i], X = [0, -22, 16][i], dn = s => Array.from({ length: 6 }, (_, k) => F_(s < 0 ? `M${190 - g} ${112 + k * 38}l26 ${15}-26 14z` : `M${190 + g} ${130 + k * 38}l-26 ${15} 26 14z`, '#e8dcc0')).join('');
@@ -144,6 +157,7 @@ function antena(i) {
     + F_('M-70 44L30 56 4 88Q-40 92-70 44Z', '#1a0e10') + F_('M-64 47l8 16 8-13zM-44 50l8 18 9-15zM-22 53l8 17 9-14zM0 55l7 14 9-11zM-34 84l7-14 9 16zM-10 87l7-14 9 11z', '#ece6d4')
     + L_('M20 64L-128 58', '#3c3a40', 10) + F_('M-150 42L-118 46-120 74-150 70Z', '#24201e') + L_('M60-100l22-30M78-84l34-20', '#3c3a40', 6) + C_(84, -132, 6, '#c01c3a') + (i === 1 ? F_('M-154 52L-176 30-164 56-196 58-164 68-180 92-150 70Z', '#ffd85a') : L_('M-160 40l-10-10 2 14-12-4', '#ffd85a', 5)) + '</g>';
 }
+const panza = s => `<svg viewBox="-40 0 460 380" aria-hidden="true">${s}</svg>`; // loc pentru brațe și obiecte întinse
 const FIGURI = {};
-for (const k in FIG) for (const i of [0, 1, 2]) { if (k === 'tanti' && i) continue; const s = fig(FIG[k], i); FIGURI[k + ['', '_a', '_l'][i]] = svg(380, 380, k === 'radu' || k === 'veta' ? `<g transform="translate(380 0) scale(-1 1)">${s}</g>` : s); }
-for (const [k, f] of Object.entries({ maidanez, porumbel, tantar, lift, antena })) for (const i of [0, 1, 2]) FIGURI[k + ['', '_a', '_l'][i]] = svg(380, 380, f(i));
+for (const k in FIG) for (const i of [0, 1, 2]) { if (k === 'tanti' && i) continue; const s = fig(FIG[k], i); FIGURI[k + ['', '_a', '_l'][i]] = panza(k === 'radu' || k === 'veta' ? `<g transform="translate(380 0) scale(-1 1)">${s}</g>` : s); }
+for (const [k, f] of Object.entries({ maidanez, porumbel, tantar, lift, antena })) for (const i of [0, 1, 2]) FIGURI[k + ['', '_a', '_l'][i]] = panza(f(i));

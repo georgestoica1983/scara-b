@@ -119,7 +119,8 @@ const SPR = {
 };
 
 /* ---------- Ilustrații pentru cărți (120x64) ---------- */
-const P = (d, c, x = '') => `<path d="${d}" fill="${c}" ${x}/>`, Ln = (d, c, w = 5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, O = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, T = (x, y, s, c, t) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="900" text-anchor="middle" font-family="Rubik,sans-serif" fill="${c}">${t}</text>`;
+const tusI = c => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? ' stroke="#1c1412" stroke-width="2" stroke-linejoin="round" paint-order="stroke"' : '';
+const P = (d, c, x = '') => `<path d="${d}" fill="${c}" ${x}${tusI(c)}/>`, Ln = (d, c, w = 5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, O = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${r > 5 ? tusI(c) : ''}/>`, T = (x, y, s, c, t) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="900" text-anchor="middle" font-family="Rubik,sans-serif" fill="${c}">${t}</text>`;
 const mana = '<path d="M46 60V40l-9-10q-2-7 5-6l9 8V13q0-5 4-5t4 5v14V8q0-5 4-5t4 5v19V11q0-5 4-5t4 5v18V18q0-4 4-4t4 4v24q0 10-6 18z" fill="#f5b98f"/>';
 const scuter = '<path d="M26 44h42l10-26h8l-2 8 10 18" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M22 36h36l6 14H26z" fill="#ff4f79"/><path d="M24 14h24v20H24z" fill="#ffd23c"/><circle cx="34" cy="52" r="9" fill="#221a2c"/><circle cx="94" cy="52" r="9" fill="#221a2c"/><circle cx="34" cy="52" r="3" fill="#fff"/><circle cx="94" cy="52" r="3" fill="#fff"/>';
 const cafea = '<path d="M44 20h32l-5 40H49z" fill="#fff"/><path d="M41 14h38v8H41z" fill="#7a4a2a"/><path d="M46 32h28l-2 14H48z" fill="#e2512e"/>', abur = Ln('M52 10q-4-4 0-8M66 10q-4-4 0-8', '#fff9', 3);
