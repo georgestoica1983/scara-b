@@ -45,7 +45,8 @@ def picteaza(im,raza,tus,ldir=(-.55,-.62,.56),rim=True,k=5,sat=.86,calm=0):
     col=o*a[...,None]+ink*(1-a[...,None]);col+=rng.normal(0,3.2,(h,w,1)).astype(np.float32)
     return np.dstack([np.clip(col,0,255),big*255]).astype(np.uint8)
 def pad(im,p):return cv2.copyMakeBorder(im,p,p,p,p,cv2.BORDER_CONSTANT,value=(0,0,0,0))
-def citeste(k):return cv2.imread(f'raw/{k}.png',cv2.IMREAD_UNCHANGED)
+def citeste(k):
+    im=cv2.imread(f'raw/{k}.png',cv2.IMREAD_UNCHANGED);return im if im.shape[2]==4 else cv2.cvtColor(im,cv2.COLOR_BGR2BGRA)
 def scrie(n,im,q=84):cv2.imwrite(f'{OUT}/{n}.webp',im,[cv2.IMWRITE_WEBP_QUALITY,q])
 def peste(bg,fg):a=fg[...,3:].astype(np.float32)/255;return (bg*(1-a)+fg[...,:3]*a)
 what=sys.argv[1:] or['s','c','o','d','t']

@@ -2,6 +2,8 @@
 
 Joc de cărți pe ture, în limba română: urci zece etaje, cu liftul stricat și o comandă care trebuie să ajungă caldă pe terasă. Personajele, textele și grafica sunt originale.
 
+Doi eroi: Radu, curierul (Nervi și cărți la rând) și Tanti Veta, pensionara (Sacoșe și Bârfă).
+
 **Joacă:** https://blocul.vercel.app/
 
 Rulează direct în browser, fără instalare: deschide `index.html`.
