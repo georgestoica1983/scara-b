@@ -4,7 +4,7 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), alege = a => 
 const amesteca = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let RAPID = false; // teste automate
 const stai = ms => RAPID ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
-const CHEIE = 'scara-b-cursa', CHEIE_R = 'scara-b-record', CHEIE_S = 'scara-b-sunet', CHEIE_D = 'scara-b-dificultate', CHEIE_T = 'scara-b-trepte', CHEIE_E = 'scara-b-erou'; // trepte: cea mai mare treaptă deschisă, pe erou
+const CHEIE = 'scara-b-cursa', CHEIE_R = 'scara-b-record', CHEIE_S = 'scara-b-sunet', CHEIE_D = 'scara-b-dificultate', CHEIE_T = 'scara-b-trepte', CHEIE_E = 'scara-b-erou', CHEIE_P = 'scara-b-poveste'; // trepte: cea mai mare treaptă deschisă, pe erou
 const citeste = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const scrie = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 
@@ -134,7 +134,7 @@ function alegeCarte(titlu, filtru, imb) {
   });
 }
 const ajutor = () => fereastra(`<h2>Cum se joacă</h2><div class="ajut">
-<p><b>Scopul:</b> urci blocul până pe terasă, apoi străbați cartierul până la capătul liniei de tramvai și intri în Instituție, până la camera 13. Pe hartă alegi drumul: mergi doar pe țeava galbenă sau pe șine.</p>
+<p><b>Scopul:</b> pleci de la Scara B cu o întrebare și cauți răspunsul din om în om. Urci blocul până pe terasă, apoi străbați cartierul până la capătul liniei de tramvai și intri în Instituție, până la camera 13. Pe hartă alegi drumul: mergi doar pe țeava galbenă sau pe șine.</p>
 <p><b>Lupta:</b> în fiecare tură ai 3 energie și tragi 5 cărți. Numărul din colț e costul. Trage cartea spre inamic sau apas-o de două ori.</p>
 <p><b>Semnul de deasupra inamicului</b> arată ce va face: o stea roșie cu un număr înseamnă atac. Dacă nu lovești tu primul, apără-te.</p>
 <p><b>PV</b> sunt punctele tale de viață. Nu se refac singure între lupte.</p>
@@ -179,6 +179,7 @@ function curseNoua(cine = 'radu', nivel = 'normal', treapta = 0) {
   const E = EROI[cine], bun = nivel === 'usor';
   S = { erou: cine, dif: nivel, tr: nivel === 'normal' ? treapta : 0, hp: E.hp, max: E.hp, lei: 99, pachet: E.pachet.map(id => ({ id })), rel: [E.rel], pot: bun ? ['socata'] : [], et: -1, col: -1, drum: [], act: 1, boss: '', lupte: 0, ev: [], cur: null, ultim: '', noroc: -5, sansaPot: 40, scoase: 0, stat: { dobor: 0, daune: 0, carti: 0 } };
   if (tr(5)) S.pachet.push({ id: 'restanta' }); S.boss = alSefului(1); S.harta = genHarta();
+  const v = citeste(CHEIE_P) || {}; if (!RAPID && !v[cine]) { v[cine] = 1; scrie(CHEIE_P, v); S.cur = { t: 'intro' }; return reia(); } // povestea, doar prima dată cu fiecare erou
   salveaza(); ecranHarta();
 }
 const liber = (r, c) => S.et === -1 ? r === 0 : r === S.et + 1 && S.harta[S.et][S.col].l.includes(c);
@@ -214,7 +215,7 @@ function intra(r, c) {
   else { const tot = INTAMPLARI.filter(e => (e.act || 1) === act()); let l = tot.filter(e => !S.ev.includes(e.id)); if (!l.length) { S.ev = []; l = tot; } const e = alege(l); S.ev.push(e.id); S.cur = { t: 'ev', id: e.id }; }
   reia();
 }
-function reia() { salveaza(); bara(); ({ lupta: ecranLupta, popas: ecranPopas, magazin: ecranMagazin, comoara: ecranComoara, ev: ecranEv, premii: ecranPremii, sef: ecranSef })[S.cur?.t]?.() ?? (S.cur || ecranHarta()); }
+function reia() { salveaza(); bara(); ({ lupta: ecranLupta, popas: ecranPopas, magazin: ecranMagazin, comoara: ecranComoara, ev: ecranEv, premii: ecranPremii, sef: ecranSef, intro: ecranIntro })[S.cur?.t]?.() ?? (S.cur || ecranHarta()); }
 
 /* ---------- Cursa: ajutoare ---------- */
 const catiLei = n => Math.round(n * (tr(3) ? .75 : 1));
@@ -428,6 +429,10 @@ function castig() {
   S.cur = { ...P, carti: cartiPremiu(3, fel), rel: fel === 'elita' ? relicvaNoua() : null };
   if (fel === 'boss') S.cur.apoi = amesteca(Object.keys(RELICVE).filter(r => RELICVE[r][2] === 2 && !are(r))).slice(0, 3); reia();
 }
+function ecranIntro() {
+  app.innerHTML = `<div class="sc">${bg(casaScarii())}<div class="pan ev"><div class="fig">${SPR[eroul()]}</div><div><h2>Scara B</h2><p>${EROI[eroul()].intro}</p><button class="btn" id="mai">Hai sus!</button></div></div></div>`;
+  $('#mai').onclick = () => { SUN.pas(); ecranHarta(); };
+}
 // între acte: premiu mare și plecarea în cartier
 function ecranSef() {
   const E = EROI[eroul()], a = act(), lipsa = S.max - S.hp, cat = tr(2) ? Math.ceil(lipsa * .8) : lipsa;
@@ -445,8 +450,8 @@ function ecranPremii() {
   app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { S.pachet.push(p.carti[b.dataset.i]); SUN.carte(); pleaca(); }); $('#mai').onclick = pleaca;
 }
 function ecranFinal(v) {
-  const s = S, r = citeste(CHEIE_R) || { et: 0, vict: 0 }; const a = s.act || 1, fd = bg(fundal()); r.et = Math.max(r.et, s.et + (a - 1) * 20); if (v) { r.vict++; const k = s.erou || 'radu'; (r.eroi ||= {})[k] = (r.eroi[k] || 0) + 1; const q = s.dif || 'normal'; (r.dif ||= {})[q] = (r.dif[q] || 0) + 1; } let nou = ''; if (v && s.dif === 'normal') { const T = citeste(CHEIE_T) || {}, k = s.erou || 'radu', t = s.tr || 0; if (t >= (T[k] || 0) && t < 10) { T[k] = t + 1; scrie(CHEIE_T, T); nou = `Ai deschis treapta ${t + 1} pentru ${EROI[k].n}: ${TREPTE[t + 1][0]}.`; } else if (t === 10) nou = 'Ai trecut și de treapta 10. Mai sus nu mai e nimic, nici măcar terasă.'; } scrie(CHEIE_R, r); scrie(CHEIE, null); C = null; S = null; bara();
-  app.innerHTML = `<div class="sc">${fd}<div class="pan ev"><div class="fig">${SPR[s.erou || 'radu']}</div><div><h2 ${v ? 'data-vict' : ''}>${v ? 'Dosar închis!' : a === 3 ? 'Reveniți mâine' : a === 2 ? 'Te-ai oprit pe drum' : 'Te-ai oprit pe scări'}</h2><p>${v ? `${INAMICI[s.boss].n} a rămas în urmă. ${EROI[s.erou || 'radu'].gata}` : `Ai ajuns până la ${locul(Math.max(0, s.et), a).toLowerCase()}. ${EROI[s.erou || 'radu'].rau}`}</p><div class="fin"><span><b>${s.stat.dobor}</b>${s.stat.dobor === 1 ? 'inamic doborât' : 'inamici doborâți'}</span><span><b>${s.stat.carti}</b>cărți jucate</span><span><b>${s.stat.daune}</b>daune date</span></div><p>Dificultate: <b>${(DIFICULTATI[s.dif] || DIFICULTATI.normal).n}${s.tr ? ', treapta ' + s.tr : ''}</b></p>${nou ? `<p class="nou"><b>${nou}</b></p>` : ''}<button class="btn" id="iar">Încă o cursă</button><button class="btn alt" id="ac">Ecranul de start</button></div></div></div>`;
+  const s = S, r = citeste(CHEIE_R) || { et: 0, vict: 0 }; const a = s.act || 1, fd = bg(v ? casaScarii() : fundal()); r.et = Math.max(r.et, s.et + (a - 1) * 20); if (v) { r.vict++; const k = s.erou || 'radu'; (r.eroi ||= {})[k] = (r.eroi[k] || 0) + 1; const q = s.dif || 'normal'; (r.dif ||= {})[q] = (r.dif[q] || 0) + 1; } let nou = ''; if (v && s.dif === 'normal') { const T = citeste(CHEIE_T) || {}, k = s.erou || 'radu', t = s.tr || 0; if (t >= (T[k] || 0) && t < 10) { T[k] = t + 1; scrie(CHEIE_T, T); nou = `Ai deschis treapta ${t + 1} pentru ${EROI[k].n}: ${TREPTE[t + 1][0]}.`; } else if (t === 10) nou = 'Ai trecut și de treapta 10. Mai sus nu mai e nimic, nici măcar terasă.'; } scrie(CHEIE_R, r); scrie(CHEIE, null); C = null; S = null; bara();
+  app.innerHTML = `<div class="sc">${fd}<div class="pan ev"><div class="fig">${SPR[s.erou || 'radu']}</div><div><h2 ${v ? 'data-vict' : ''}>${v ? 'Înapoi la Scara B!' : a === 3 ? 'Reveniți mâine' : a === 2 ? 'Te-ai oprit pe drum' : 'Te-ai oprit pe scări'}</h2><p>${v ? `${INAMICI[s.boss].n} a rămas în urmă. ${EROI[s.erou || 'radu'].gata}` : `Ai ajuns până la ${locul(Math.max(0, s.et), a).toLowerCase()}. ${EROI[s.erou || 'radu'].rau}`}</p><div class="fin"><span><b>${s.stat.dobor}</b>${s.stat.dobor === 1 ? 'inamic doborât' : 'inamici doborâți'}</span><span><b>${s.stat.carti}</b>cărți jucate</span><span><b>${s.stat.daune}</b>daune date</span></div><p>Dificultate: <b>${(DIFICULTATI[s.dif] || DIFICULTATI.normal).n}${s.tr ? ', treapta ' + s.tr : ''}</b></p>${nou ? `<p class="nou"><b>${nou}</b></p>` : ''}<button class="btn" id="iar">Încă o cursă</button><button class="btn alt" id="ac">Ecranul de start</button></div></div></div>`;
   $('#iar').onclick = ecranEroi; $('#ac').onclick = ecranTitlu;
 }
 
@@ -547,7 +552,7 @@ function ecranEroi() {
 /* ---------- Titlu ---------- */
 function ecranTitlu() {
   S = null; C = null; bara(); const r = citeste(CHEIE_R), s = citeste(CHEIE);
-  app.innerHTML = `<div class="titlu">${bg(blocTitlu())}<div class="er2 a">${SPR.veta}</div><div class="er2 b">${SPR.mirela}</div><div class="er2">${SPR.radu}</div><div class="cx"><h1>Scara B</h1><p>Zece etaje, liftul stricat și o comandă care trebuie să ajungă caldă pe terasă.</p><div class="bt">${s ? '<button class="btn" id="cont">Continuă cursa</button>' : ''}<button class="btn ${s ? 'alt' : ''}" id="nou">Cursă nouă</button><button class="btn alt" id="cum">Cum se joacă</button><button class="btn alt" id="alb">Album</button><button class="btn alt" id="son">Sunet</button></div>${r ? `<p style="margin-bottom:0">${r.vict ? `Victorii: ${r.vict}` : `Record: ${locul(r.et % 20, Math.floor(r.et / 20) + 1).toLowerCase()}`}</p>` : ''}</div></div>`;
+  app.innerHTML = `<div class="titlu">${bg(blocTitlu())}<div class="er2 a">${SPR.veta}</div><div class="er2 b">${SPR.mirela}</div><div class="er2">${SPR.radu}</div><div class="cx"><h1>Scara B</h1><p>Pe cutie scrie doar „Scara B”. Restul adresei s-a șters, liftul e stricat, iar comanda se răcește.</p><div class="bt">${s ? '<button class="btn" id="cont">Continuă cursa</button>' : ''}<button class="btn ${s ? 'alt' : ''}" id="nou">Cursă nouă</button><button class="btn alt" id="cum">Cum se joacă</button><button class="btn alt" id="alb">Album</button><button class="btn alt" id="son">Sunet</button></div>${r ? `<p style="margin-bottom:0">${r.vict ? `Victorii: ${r.vict}` : `Record: ${locul(r.et % 20, Math.floor(r.et / 20) + 1).toLowerCase()}`}</p>` : ''}</div></div>`;
   $('#nou').onclick = () => { SUN.carte(); ecranEroi(); }; $('#cum').onclick = ajutor; $('#son').onclick = ecranSunet; $('#alb').onclick = () => ecranAlbum(); if (s) $('#cont').onclick = () => { S = s; SUN.bun(); reia(); };
 }
 
