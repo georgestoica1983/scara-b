@@ -1,3 +1,4 @@
+import re
 # Transformă desenele plate în pictură: volum, lumină laterală, tuș, pensulă, granulație
 import cv2,numpy as np,json,os,sys
 OUT='../img';os.makedirs(OUT,exist_ok=True);M=json.load(open('meta.json'));rng=np.random.default_rng(4)
@@ -104,7 +105,7 @@ def peste(bg,fg):a=fg[...,3:].astype(np.float32)/255;return (bg*(1-a)+fg[...,:3]
 what=sys.argv[1:] or['s','c','o','d','t']
 if 's' in what:
     for f in sorted(os.listdir('raw')):
-        if f[:2]!='s_':continue
+        if f[:2]!='s_' or (len(sys.argv)>2 and not re.search(sys.argv[2],f)):continue
         k=f[2:-4];o=lut(pad(citeste('s_'+k),36));o=o[:36+int(373*3.2)];scrie(k,cv2.resize(o,None,fx=.46,fy=.46,interpolation=cv2.INTER_AREA),90)
 if 'c' in what:
     W,H=480,256;cols=7;ids=M['carti'];rows=-(-len(ids)//cols);A=np.zeros((rows*H,cols*W,3),np.float32)

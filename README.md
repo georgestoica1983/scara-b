@@ -1,8 +1,10 @@
 # Scara B
 
-Joc de cărți pe ture, în limba română, în două acte: urci zece etaje cu liftul stricat, apoi străbați cartierul până la capătul liniei tramvaiului 0. Personajele, textele și grafica sunt originale. Muzica e generată cu Google Gemini (Lyria).
+Joc de cărți pe ture, în limba română, în trei acte: urci zece etaje cu liftul stricat, străbați cartierul până la capătul liniei tramvaiului 0, apoi intri în Instituție, până la camera 13. Personajele, textele și grafica sunt originale. Muzica e generată cu Google Gemini (Lyria).
 
-Doi eroi: Radu, curierul (Nervi și cărți la rând) și Tanti Veta, pensionara (Sacoșe și Bârfă).
+Trei eroi: Radu, curierul (Nervi și cărți la rând), Tanti Veta, pensionara (Sacoșe și Bârfă) și Mirela, electriciana (Tensiune).
+
+Dificultate: „La plimbare” pentru început și „Pe bune”, cu 10 trepte care se deschid pe rând, câte una la fiecare victorie.
 
 **Joacă:** https://blocul.vercel.app/
 
