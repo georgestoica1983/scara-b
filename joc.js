@@ -43,6 +43,7 @@ const SUN = {
 /* ---------- Muzică ----------
    Fișierele din sunet/ au 0,25 s înainte și 0,5 s după buclă, ca reluarea să nu se audă. */
 const PIESE = { bloc: 66.2824, lupta1: 56.4705, cartier: 49.5540, lupta2: 52.3636, boss: 90.6667 };
+const CUSUT = { bloc: 0.2017, lupta1: 0.49, cartier: 0.5259, lupta2: 0.3863, boss: 0.1867 }; // unde se lipește bucla, în locul cel mai liniștit
 const CHEIE_M = 'scara-b-muzica'; let volM = citeste(CHEIE_M) ?? (sunet ? 60 : 0); const M = { poz: {}, buf: {}, acum: null, vrea: null, pornit: false };
 const volum = () => (volM / 100) ** 1.6 * .8;
 function contextAudio() { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && !document.hidden) AC.resume(); } catch { } return AC; }
@@ -59,8 +60,8 @@ async function canta(k) {
     if (M.vrea !== k || M.acum?.k === k || !volM) return; opreste(M.acum); const el = new Audio(`sunet/${k}.mp3`); el.loop = true; el.volume = volum(); M.acum = { k, el }; el.play().catch(() => { }); return;
   }
   const buf = await M.buf[k]; if (M.vrea !== k || M.acum?.k === k || !volM) return; // între timp s-a schimbat ecranul
-  opreste(M.acum); const n = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; n.buffer = buf; n.loop = true; n.loopStart = .25; n.loopEnd = .25 + PIESE[k]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volum(), t + 1.1); n.connect(g).connect(AC.destination); const p = k === 'bloc' || k === 'cartier' ? M.poz[k] || 0 : 0; // harta continuă de unde a rămas
-  n.start(t, .25 + p); M.acum = { k, n, g, t: t - p };
+  opreste(M.acum); const n = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; n.buffer = buf; n.loop = true; n.loopStart = CUSUT[k]; n.loopEnd = CUSUT[k] + PIESE[k]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volum(), t + 1.1); n.connect(g).connect(AC.destination); const p = k === 'bloc' || k === 'cartier' ? M.poz[k] || 0 : 0; // harta continuă de unde a rămas
+  n.start(t, CUSUT[k] + p); M.acum = { k, n, g, t: t - p };
   for (const q in M.buf) if (q !== k && q !== 'bloc' && q !== 'cartier') delete M.buf[q]; // pe telefon, memoria contează
 }
 const potriveste = () => canta(C && !C.gata ? C.fel === 'boss' ? 'boss' : act() === 2 ? 'lupta2' : 'lupta1' : act() === 2 ? 'cartier' : 'bloc');
