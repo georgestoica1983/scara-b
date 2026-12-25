@@ -177,15 +177,17 @@ def moale(k,L):
     for x,y,r,co,p in L['l']:
         f=np.clip(1-np.hypot(X-x,(Y-y)*1.05)/r,0,1);f=f*f*(3-2*f)*p;Lm+=f[...,None]*np.array(co[::-1],np.float32)/255
     vig=1-.34*np.clip(np.hypot((X-w/2)/w*1.15,(Y-h*.58)/h)-.34,0,1)*1.6
+    if L.get('plat'):vig=1
     lum=(c.max(2)>236)&(c[...,2]>236)&(c[...,1]>176)&(c[...,0]<206)&(c[...,0]>70);em=cv2.GaussianBlur(lum.astype(np.float32),(0,0),1.2)[...,None]
     o=c*Lm*(rel*ao*vig*(1+zg(h,w,120)*.035))[...,None]+sp[...,None]*np.array([.8,.95,1],np.float32);o=o*(1-em)+c*em*1.02
     t=citeste('t_'+k).astype(np.float32);ta=t[...,3:]/255;o=o*(1-ta)+t[...,:3]*np.clip(Lm,.8,1.06)*ta
     # profunzime: zidul moale, podeaua din față clară
     s=np.clip((Y-660)/110,0,1)[...,None];o=cv2.GaussianBlur(o,(0,0),1.9)*(1-s)+cv2.GaussianBlur(o,(0,0),.7)*s
     gl=cv2.GaussianBlur(c*em,(0,0),12)*.30+cv2.GaussianBlur(c*em,(0,0),46)*.42;o=255-(255-np.clip(o,0,255))*(255-np.clip(gl,0,255))/255
-    o+=rng.normal(0,1.4,(h,w,1)).astype(np.float32);scrie('d_'+k,np.clip(o,0,255).astype(np.uint8),84)
-if 'n' in what:
-    for k,L in M['LUM2'].items():moale(k,L)
+    o+=rng.normal(0,1.4,(h,w,1)).astype(np.float32);o=np.clip(o,0,255).astype(np.uint8);scrie('d_'+k,o[330:650] if k=='peisaj' else o,84)
+if 'n' in what and not (len(sys.argv)<3 and 0):
+    for k,L in M['LUM2'].items():
+        if len(sys.argv)<3 or ',' not in sys.argv[-1] or k in sys.argv[-1].split(','):moale(k,L)
 if 'm' in what:
     for f in sorted(os.listdir('raw')):
         if f.startswith('m_'):
