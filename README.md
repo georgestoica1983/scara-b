@@ -6,6 +6,8 @@ Trei eroi: Radu, curierul (Nervi și cărți la rând), Tanti Veta, pensionara (
 
 Dificultate: „La plimbare” pentru început și „Pe bune”, cu 10 trepte care se deschid pe rând, câte una la fiecare victorie.
 
+Cursa zilei: în fiecare zi, un act cu aceeași hartă și aceeași regulă pentru toți. Se schimbă la miezul nopții, ora României. Link direct: https://blocul.vercel.app/#zi
+
 **Joacă:** https://blocul.vercel.app/
 
 Rulează direct în browser, fără instalare: deschide `index.html`.

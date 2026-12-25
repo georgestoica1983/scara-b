@@ -8,16 +8,17 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 - [x] Lupte mai vii: pregătirea loviturii și reculul, obiecte care zboară, cărți care pleacă spre țintă, scântei la Tensiune, inamici care cad
 - [x] Mai multă varietate: trei șefi noi (Centrala de bloc, Nașul mare, Calculatorul din 1998), șase poțiuni, câte două întâmplări pentru fiecare erou, 12 cărți care deschid feluri noi de joc
 - [x] Actul 4, Personalul de noapte: drumul înapoi spre Scara B, cu pasagerii lui, trei șefi, tunel, nașul de tren și muzica lui
+- [x] Cursa zilei: un act pe zi, același pentru toți, șapte reguli, prima încercare contează, mesaj pentru WhatsApp
 
 ## Urmează
 
 ### 2. Echilibru
 - [ ] Administratorul: l-am slăbit puțin (152 PV). Așteptăm părerea unor jucători adevărați.
+- [ ] Mirela câștigă mai rar decât Radu și Tanti Veta la „Pe bune”
 - [ ] Treptele 1–10: de verificat cu oameni care chiar ajung acolo
 
 ### 3. Motive să revii
-- [ ] Cursa zilei: aceeași hartă pentru toți
-- [ ] Rezultat de trimis pe WhatsApp: eroul, treapta, cine te-a doborât
+- [ ] Clasament în joc pentru cursa zilei, cu porecle (cere o bază de date pe Vercel)
 - [ ] Realizări amuzante, de exemplu „Ai învins Directorul cu papucul”
 
 ### 4. Păreri de la prieteni

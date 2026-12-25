@@ -124,3 +124,11 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 .stage .bg{transition:filter .5s}.stage.tunel .bg{filter:brightness(.26) saturate(.6)}.stage.tunel .int{background:#0a0a0ecc;border-radius:10px}
 @media(prefers-reduced-motion:no-preference){.stage.tunel .bg::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(90deg,#0000 0 38%,#ffd98a55 42% 44%,#0000 48% 100%);animation:tunel .9s linear infinite}@keyframes tunel{from{transform:translateX(50%)}to{transform:translateX(-50%)}}}
 .stage .bgi.compart,.stage .bgi.culoar,.stage .bgi.restaurant,.stage .bgi.peron{background-position:50% 48%}
+
+/* cursa zilei */
+.zi>div:last-child{display:grid;gap:10px;justify-items:start;align-content:start}.zi p{margin:0}.zi .bt{display:flex;flex-wrap:wrap;gap:10px}.zi a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.reg{background:#2c1a10;color:#ffe6b0;border-radius:8px;padding:10px 14px;font-size:18px;line-height:1.25;width:100%}.reg b{display:block;font:800 24px/1.15 var(--h1);color:#ffcf5a}
+.zis{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-weight:700;font-size:18px}.zis b{font:800 46px/1 var(--h1);color:#6e1f10}.pat{font-size:24px;letter-spacing:2px;width:100%}
+.ist{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:16px}.zi .mic{font-size:16px}.mes{width:min(92vw,460px);font:16px/1.4 inherit;padding:10px}
+.zir{border:0;background:#6e1f10;color:#ffe6b0;font:inherit;border-radius:7px;padding:3px 12px;min-height:34px;width:100%;max-width:520px;cursor:pointer}
+@media(max-width:640px){.zi .bt{width:100%}.zi .bt .btn{flex:1 1 auto;justify-content:center;text-align:center}}

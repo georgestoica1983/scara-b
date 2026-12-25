@@ -363,14 +363,14 @@ const INTAMPLARI = [
     op: [{ t: 'Stai la masă', e: 'Recuperezi 22 PV.', f: g => { g.viata(22); return 'Trei porții. Refuzul nu a fost luat în calcul.'; } },
       { t: 'Cere rețeta', e: '+6 PV maximi.', f: g => { g.max(6); return '„Pui cât cuprinde.” Atât scrie pe foaie, dar te simți mai puternic.'; } }] },
   { id: 'lift', n: 'Liftul merge?!', spr: 'lift', txt: 'Ușile se deschid singure. Înăuntru, becul pâlpâie și cineva a scris pe perete „nu”.',
-    op: [{ t: 'Urcă în lift', e: 'Jumătate din șanse: un obiect. Altfel pierzi 12 PV.', f: g => { if (Math.random() < .5) { const r = g.relicva(); return `Cineva a uitat ceva pe podea: ${r}.`; } g.pierde(12); return 'Te-a lăsat la același etaj, dar mai de sus.'; } },
+    op: [{ t: 'Urcă în lift', e: 'Jumătate din șanse: un obiect. Altfel pierzi 12 PV.', f: g => { if (ALEA() < .5) { const r = g.relicva(); return `Cineva a uitat ceva pe podea: ${r}.`; } g.pierde(12); return 'Te-a lăsat la același etaj, dar mai de sus.'; } },
       { t: 'O iei pe scări', e: 'Recuperezi 6 PV.', f: g => { g.viata(6); return 'Mișcare, aer, sănătate. Și mândria intactă.'; } }] },
   { id: 'nunta', n: 'Nuntă în fața blocului', spr: 'costel', txt: 'Cortul ocupă toată parcarea. Muzica se aude până la terasă, iar cineva îți pune deja o farfurie în mână.',
     op: [{ t: 'Pune plic', c: g => g.are(60), e: 'Dai 60 de lei. Primești un obiect.', f: g => { g.bani(-60); return `Nașul te îmbrățișează și îți dă la plecare: ${g.relicva()}.`; } },
       { t: 'Intră în horă', e: 'Recuperezi 12 PV. Primești o Întreținere în pachet.', f: g => { g.viata(12); g.carte('intretinere'); return 'Ai dansat trei ore. Nota a venit pe numele tău.'; } },
       { t: 'Treci pe lângă', e: 'Nimic.', f: () => 'Te-ai strecurat, dar melodia îți rămâne în cap.' }] },
   { id: 'alba', n: 'Alba-neagra', spr: 'smecher', txt: 'O cutie de carton, trei pahare și un domn foarte vorbitor. „Hai, șefu’, ochiul vede, mâna ia!”',
-    op: [{ t: 'Pariază', c: g => g.are(30), e: 'Pui 30 de lei. O șansă din trei să primești 110 lei.', f: g => { g.bani(-30); if (Math.random() < 1 / 3) { g.bani(110); return 'Ai nimerit! Domnul s-a făcut mic și masa a dispărut.'; } return 'Bila nu era nicăieri. Nici domnul nu mai e.'; } },
+    op: [{ t: 'Pariază', c: g => g.are(30), e: 'Pui 30 de lei. O șansă din trei să primești 110 lei.', f: g => { g.bani(-30); if (ALEA() < 1 / 3) { g.bani(110); return 'Ai nimerit! Domnul s-a făcut mic și masa a dispărut.'; } return 'Bila nu era nicăieri. Nici domnul nu mai e.'; } },
       { t: 'Răstoarnă cutia', e: 'Pierzi 6 PV. Primești 40 de lei.', f: g => { g.pierde(6); g.bani(40); return 'Banii au zburat, tu ai fugit, dreptatea a învins.'; } }] },
   { id: 'ghiseu', n: 'Ghișeul 4', spr: 'controlor', txt: '„Vă trebuie dosar cu șină. Nu de-ăsta. Și o copie. Și xeroxul e la parter.”',
     op: [{ t: 'Stai la coadă', e: 'Pierzi 5 PV. Îmbunătățești o carte.', f: async g => { g.pierde(5); await g.imbunatateste(); return 'După patru ore ai primit exact hârtia cu care ai venit, dar ștampilată.'; } },
@@ -388,7 +388,7 @@ const INTAMPLARI = [
       { t: 'Negociază până obosiți', e: 'Pierzi 8 PV. Primești o poțiune.', f: g => { g.pierde(8); return `După o oră, ți-a dat ceva doar ca să pleci: ${g.potiune()}.`; } },
       { t: 'Mergi mai departe', e: 'Nimic.', f: () => '„Lasă că vii mâine!”, strigă după tine.' }] },
   { id: 'sah', act: 2, n: 'Șahiștii din parc', spr: 'costel', txt: 'Doisprezece oameni se uită la doi. „Mută calul, măi!” Se eliberează un scaun și toată lumea se uită la tine.',
-    op: [{ t: 'Joacă o partidă', e: 'Jumătate din șanse: îmbunătățești două cărți. Altfel pierzi 9 PV.', f: async g => { if (Math.random() < .5) { await g.imbunatateste(); await g.imbunatateste(); return 'Mat în patru. S-a lăsat o liniște cum nu mai fusese din 1987.'; } g.pierde(9); return 'Ai pierdut, iar doisprezece oameni ți-au explicat de ce.'; } },
+    op: [{ t: 'Joacă o partidă', e: 'Jumătate din șanse: îmbunătățești două cărți. Altfel pierzi 9 PV.', f: async g => { if (ALEA() < .5) { await g.imbunatateste(); await g.imbunatateste(); return 'Mat în patru. S-a lăsat o liniște cum nu mai fusese din 1987.'; } g.pierde(9); return 'Ai pierdut, iar doisprezece oameni ți-au explicat de ce.'; } },
       { t: 'Dă sfaturi de pe margine', e: 'Recuperezi 18 PV.', f: g => { g.viata(18); return 'Nimeni nu te-a ascultat, dar ce bine te-ai simțit.'; } }] },
   { id: 'statie', act: 2, n: 'Autobuzul nu mai vine', spr: 'controlor', txt: 'Panoul scrie „2 min” de aproape o oră. O doamnă a scos termosul. Un domn a scos șezlongul.',
     op: [{ t: 'Aștepți cu ei', e: 'Recuperezi 25 PV. Primești o Oboseală în pachet.', f: g => { g.viata(25); g.carte('oboseala'); return 'Au venit trei deodată, toate goale, toate retrase la garaj.'; } },
@@ -399,7 +399,7 @@ const INTAMPLARI = [
   // ---- actul 3 ----
   { id: 'cafea', act: 3, n: 'Automatul de cafea', spr: 'tonomat', txt: 'E singurul lucru din clădire care lucrează după ora 14. Butonul „cu lapte” e lipit cu scoci, iar cineva a scris dedesubt „aveți încredere”.',
     op: [{ t: 'Apasă „cu lapte”', c: g => g.are(25), e: 'Dai 25 de lei. Recuperezi 24 PV.', f: g => { g.bani(-25); g.viata(24); return 'Nu era lapte. Dar era caldă și era a ta.'; } },
-      { t: 'Dă-i un pumn', e: 'Jumătate din șanse: 60 de lei. Altfel pierzi 8 PV.', f: g => { if (Math.random() < .5) { g.bani(60); return 'A dat tot restul din ultimii patru ani.'; } g.pierde(8); return 'Automatul nu a simțit nimic. Tu da.'; } }] },
+      { t: 'Dă-i un pumn', e: 'Jumătate din șanse: 60 de lei. Altfel pierzi 8 PV.', f: g => { if (ALEA() < .5) { g.bani(60); return 'A dat tot restul din ultimii patru ani.'; } g.pierde(8); return 'Automatul nu a simțit nimic. Tu da.'; } }] },
   { id: 'petitie', act: 3, n: 'Formularul 13-bis', spr: 'functionara', txt: '„Se completează cu pix albastru, dar nu de-ăsta albastru.” Formularul are nouă pagini. A zecea se eliberează separat.',
     op: [{ t: 'Completează tot', e: 'Pierzi 9 PV. Îmbunătățești două cărți.', f: async g => { g.pierde(9); await g.imbunatateste(); await g.imbunatateste(); return 'La final te durea mâna, dar scriai frumos.'; } },
       { t: 'Semnează fără să citești', e: 'Primești un obiect și o Copie la indigo în pachet.', f: g => { g.carte('copie'); return `Se pare că ai semnat pentru ${g.relicva()}. Și încă pentru ceva.`; } },
@@ -419,7 +419,7 @@ const INTAMPLARI = [
       { t: 'Mănâncă tu comanda', e: 'Recuperezi 22 PV.', f: g => { g.viata(22); return 'Era fără castraveți. Exact cum îți place ție.'; } },
       { t: 'Sună la dispecerat', e: 'Primești 35 de lei.', f: g => { g.bani(35); return '„Iar ăla de la 11? Îți dau eu banii, lasă.”'; } }] },
   { id: 'concurenta', act: 2, e: 'radu', n: 'Colegul de la concurență', spr: 'radu', txt: 'Aceeași geantă, alt nume pe ea. Se uită la tine, apoi la trotuar, apoi iar la tine. „Până la colț?”',
-    op: [{ t: 'Până la colț!', c: g => g.are(40), e: 'Jumătate din șanse: câștigi 80 de lei. Altfel pierzi 40.', f: g => { if (Math.random() < .5) { g.bani(80); return 'L-ai bătut cu o roată. El zice că a fost din cauza vântului.'; } g.bani(-40); return 'Știa o scurtătură prin curtea grădiniței.'; } },
+    op: [{ t: 'Până la colț!', c: g => g.are(40), e: 'Jumătate din șanse: câștigi 80 de lei. Altfel pierzi 40.', f: g => { if (ALEA() < .5) { g.bani(80); return 'L-ai bătut cu o roată. El zice că a fost din cauza vântului.'; } g.bani(-40); return 'Știa o scurtătură prin curtea grădiniței.'; } },
       { t: 'Faceți schimb de trasee', e: 'Scoți o carte din pachet.', f: async g => { await g.scoate(); return 'I-ai dat strada cu gropi. Zicea că-i place.'; } },
       { t: 'Împărțiți un covrig', e: 'Recuperezi 12 PV. Primești o poțiune.', f: g => { g.viata(12); return `A scos din geantă și ${g.potiune()}.`; } }] },
   { id: 'nepotul', act: 1, e: 'veta', n: 'Nepotul sună video', spr: 'veta', txt: 'Pe ecran se vede o frunte, apoi un tavan, apoi iar o frunte. „Mamaie, întoarce telefonul!”',
@@ -451,6 +451,17 @@ const INTAMPLARI = [
       { t: 'Cumpără o carte', c: g => g.are(50), e: 'Dai 50 de lei. Primești o carte legendară.', f: g => { g.bani(-50); return `Îi lipseau coperțile, dar înăuntru era ${g.carteNoua(3)}.`; } },
       { t: 'Coboară să te dezmorțești', e: 'Scoți o carte din pachet.', f: async g => { await g.scoate(); return 'Ai lăsat ceva în porumb și ai urcat din mers. Ca-n filme, dar cu noroi.'; } }] },
   { id: 'bagaj', act: 4, n: 'Al cui e bagajul?', spr: 'clandestin', txt: 'O valiză singură, în mijlocul culoarului. Nu e a nimănui. Din când în când, se mișcă.',
-    op: [{ t: 'Deschide-o', e: 'Jumătate din șanse: un obiect. Altfel pierzi 12 PV.', f: g => { if (Math.random() < .5) return `Înăuntru, printre șosete: ${g.relicva()}.`; g.pierde(12); return 'Înăuntru locuia cineva. Avea și covoraș la intrare.'; } },
+    op: [{ t: 'Deschide-o', e: 'Jumătate din șanse: un obiect. Altfel pierzi 12 PV.', f: g => { if (ALEA() < .5) return `Înăuntru, printre șosete: ${g.relicva()}.`; g.pierde(12); return 'Înăuntru locuia cineva. Avea și covoraș la intrare.'; } },
       { t: 'Du-o la bufet', e: 'Primești o poțiune și 20 de lei.', f: g => { g.bani(20); return `Ți-au mulțumit cu ${g.potiune()}. Valiza a comandat o cafea.`; } }] }
 ];
+
+// Cursa zilei: câte o regulă pe zi, pe rând
+const REGULI = {
+  curent: ['S-a luat curentul', 'În prima tură ai 2 energie, apoi câte 4.'],
+  salariu: ['Zi de salariu', 'Pornești cu 300 de lei, dar la popas nu te poți odihni.'],
+  curatenie: ['Curățenie generală', 'Pornești cu doar 6 cărți în pachet.'],
+  liniste: ['Liniște, că doarme copilul', 'Poți juca cel mult 4 cărți pe tură.'],
+  promotie: ['Promoție la Non-stop', 'Totul e la jumătate de preț, dar inamicii au cu 15% mai multă viață.'],
+  musafiri: ['Musafiri neanunțați', 'În luptele obișnuite apare un inamic în plus. Pornești cu un obiect.'],
+  luna: ['Luna plină', 'Atacurile dau cu 30% mai multe daune, și ale tale, și ale lor.']
+};
