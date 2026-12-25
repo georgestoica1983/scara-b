@@ -44,9 +44,9 @@ const SUN = {
 
 /* ---------- Muzică ----------
    Fișierele din sunet/ au 0,25 s înainte și 0,5 s după buclă, ca reluarea să nu se audă. */
-const PIESE = { bloc: 66.2824, lupta1: 56.4705, cartier: 49.5540, lupta2: 52.3636, boss: 90.6667, institutie: 53.3333, lupta3: 64 };
-const CUSUT = { bloc: 0.2017, lupta1: 0.49, cartier: 0.5259, lupta2: 0.3863, boss: 0.1867, institutie: 0.1797, lupta3: 0.3029 }; // unde se lipește bucla, în locul cel mai liniștit
-const HARTI = ['bloc', 'cartier', 'institutie', 'institutie']; // muzica de hartă; trenul împrumută până are piesele lui
+const PIESE = { bloc: 66.2824, lupta1: 56.4705, cartier: 49.5540, lupta2: 52.3636, boss: 90.6667, institutie: 53.3333, lupta3: 64, tren: 64, lupta4: 82.0310 };
+const CUSUT = { bloc: 0.2017, lupta1: 0.49, cartier: 0.5259, lupta2: 0.3863, boss: 0.1867, institutie: 0.1797, lupta3: 0.3029, tren: 0.5509, lupta4: 0.5958 }; // unde se lipește bucla, în locul cel mai liniștit
+const HARTI = ['bloc', 'cartier', 'institutie', 'tren']; // muzica de hartă
 const CHEIE_M = 'scara-b-muzica'; let volM = citeste(CHEIE_M) ?? (sunet ? 60 : 0); const M = { poz: {}, buf: {}, acum: null, vrea: null, pornit: false };
 const volum = () => (volM / 100) ** 1.6 * .8;
 function contextAudio() { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && !document.hidden) AC.resume(); } catch { } return AC; }
@@ -67,7 +67,7 @@ async function canta(k) {
   n.start(t, CUSUT[k] + p); M.acum = { k, n, g, t: t - p };
   for (const q in M.buf) if (q !== k && q !== HARTI[act() - 1]) delete M.buf[q]; // pe telefon, memoria contează
 }
-const potriveste = () => canta(C && !C.gata ? C.fel === 'boss' ? 'boss' : 'lupta' + Math.min(3, act()) : HARTI[act() - 1]);
+const potriveste = () => canta(C && !C.gata ? C.fel === 'boss' ? 'boss' : 'lupta' + act() : HARTI[act() - 1]);
 function schimbaVolum(v) { volM = v; scrie(CHEIE_M, v); if (!v || !M.acum) return potriveste(); if (M.acum.el) M.acum.el.volume = volum(); else { const g = M.acum.g.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(volum(), t, .05); } }
 for (const ev of ['pointerup', 'keydown']) document.addEventListener(ev, () => { if (!M.pornit) { M.pornit = true; contextAudio(); potriveste(); } }, { capture: true });
 document.addEventListener('visibilitychange', () => { if (M.acum?.el) document.hidden ? M.acum.el.pause() : M.acum.el.play().catch(() => { }); if (AC) document.hidden ? AC.suspend() : AC.resume(); });
