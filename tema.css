@@ -118,3 +118,9 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 
 /* carte blocată de Calculator */
 .hand .card.blocata::after{content:"Sistemul nu merge";position:absolute;inset:0;border-radius:inherit;z-index:3;display:grid;place-items:center;text-align:center;background:#16329ce0;color:#fff;font:800 1.5em/1.1 var(--h1);padding:.4em}.hand.mic .card.blocata:not(.sel)::after{font-size:13px}
+
+/* actul 4: trenul. Fiecare rând al hărții e un vagon */
+.map.a4{background-image:url(img/d_peron.webp)}.a4 .bloc{background-color:#4f8a78;background-blend-mode:multiply;border-color:#1c2a2a}.a4 .acop{background:#26343a}.a4 .rd{border-top:12px solid #10171a;box-shadow:inset 0 7px 0 #d8ab3a,inset 0 -7px 0 #26343a}.a4 .intr{background:#26343a}.a4 .intr i{background:linear-gradient(#ffe6a0,#d9a23b)}
+.stage .bg{transition:filter .5s}.stage.tunel .bg{filter:brightness(.26) saturate(.6)}.stage.tunel .int{background:#0a0a0ecc;border-radius:10px}
+@media(prefers-reduced-motion:no-preference){.stage.tunel .bg::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(90deg,#0000 0 38%,#ffd98a55 42% 44%,#0000 48% 100%);animation:tunel .9s linear infinite}@keyframes tunel{from{transform:translateX(50%)}to{transform:translateX(-50%)}}}
+.stage .bgi.compart,.stage .bgi.culoar,.stage .bgi.restaurant,.stage .bgi.peron{background-position:50% 48%}

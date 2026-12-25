@@ -1,6 +1,6 @@
 # Scara B
 
-Joc de cărți pe ture, în limba română, în trei acte. Totul pleacă de la Scara B și tot acolo se întoarce: urci zece etaje cu liftul stricat, străbați cartierul până la capătul liniei tramvaiului 0, apoi intri în Instituție, până la camera 13. Personajele, textele și grafica sunt originale. Muzica e generată cu Google Gemini (Lyria).
+Joc de cărți pe ture, în limba română, în patru acte. Totul pleacă de la Scara B și tot acolo se întoarce: urci zece etaje cu liftul stricat, străbați cartierul până la capătul liniei tramvaiului 0, intri în Instituție, până la camera 13, apoi te întorci acasă cu Personalul de noapte. Personajele, textele și grafica sunt originale. Muzica e generată cu Google Gemini (Lyria).
 
 Trei eroi: Radu, curierul (Nervi și cărți la rând), Tanti Veta, pensionara (Sacoșe și Bârfă) și Mirela, electriciana (Tensiune).
 
