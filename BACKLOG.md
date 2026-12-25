@@ -9,8 +9,15 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 - [x] Mai multă varietate: trei șefi noi (Centrala de bloc, Nașul mare, Calculatorul din 1998), șase poțiuni, câte două întâmplări pentru fiecare erou, 12 cărți care deschid feluri noi de joc
 - [x] Actul 4, Personalul de noapte: drumul înapoi spre Scara B, cu pasagerii lui, trei șefi, tunel, nașul de tren și muzica lui
 - [x] Cursa zilei: un act pe zi, același pentru toți, șapte reguli, prima încercare contează, mesaj pentru WhatsApp
+- [x] Aspect nou pentru bloc (actul 1): decoruri luminoase, lucruri care se mișcă, umbre adevărate, plăcuța de pe primul ecran
 
 ## Urmează
+
+### Aspect
+- [ ] Același aspect pentru cartier, Instituție și tren (dacă place blocul)
+- [ ] Cărți cu scene în loc de semne
+- [ ] Harta desenată ca bloc, stradă și tren
+- [ ] Personaje mai vii: poziții intermediare, clipit, Clandestini diferiți
 
 ### 2. Echilibru
 - [ ] Administratorul: l-am slăbit puțin (152 PV). Așteptăm părerea unor jucători adevărați.

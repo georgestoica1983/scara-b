@@ -163,3 +163,30 @@ if 't' in what:
         pp=tex('p',330,W-84,(214,193,146),.05,.025,.22);mk=np.zeros((330,W-84),np.uint8);cv2.rectangle(mk,(6,6),(W-91,323),255,-1);mk=tremur(np.dstack([mk]*4),4,16)[...,0].astype(np.float32)/255;y0=450;x0=42;z=o[y0:y0+330,x0:x0+W-84,:3].astype(np.float32);sh=cv2.GaussianBlur(mk,(0,0),7)[...,None];z=z*(1-.6*sh);o[y0:y0+330,x0:x0+W-84,:3]=(z*(1-mk[...,None])+pp*mk[...,None]).astype(np.uint8)
         scrie('r_'+n,cv2.resize(o,None,fx=.7,fy=.7,interpolation=cv2.INTER_AREA),84)
     hp=tex('h',420,700,(206,184,136),.05,.02,.2);scrie('hartie',hp.astype(np.uint8),76);le=tex('l',300,900,(58,40,30),.08,.12,.2);scrie('lemn',np.hstack([le,le[:,::-1]]).astype(np.uint8),76)  # oglindit, ca să nu se vadă îmbinarea
+
+# ---------- decoruri noi: plastilină moale, fără tuș, estompate spre fund ----------
+def moale(k,L):
+    im=citeste('d_'+k)[...,:3];h,w=im.shape[:2];im=np.dstack([im,np.full((h,w),255,np.uint8)]);c=im[...,:3].astype(np.float32)
+    lab=cv2.cvtColor(cv2.GaussianBlur(im[...,:3],(0,0),.7),cv2.COLOR_BGR2LAB).astype(np.float32);e=np.zeros((h,w),np.float32)
+    for ch in range(3):e=np.maximum(e,np.hypot(cv2.Sobel(lab[...,ch],cv2.CV_32F,1,0),cv2.Sobel(lab[...,ch],cv2.CV_32F,0,1)))
+    d1=cv2.distanceTransform((e<34).astype(np.uint8),cv2.DIST_L2,5);dom=lambda x,R:np.sqrt(np.maximum(0,1-(1-np.clip(x/R,0,1))**2))*R
+    H=cv2.GaussianBlur(dom(d1,15)*.55+dom(d1,5)*.25,(0,0),1.7)+zg(h,w,48)*.5+zg(h,w,17)*.12
+    gx=cv2.Sobel(H,cv2.CV_32F,1,0)/8;gy=cv2.Sobel(H,cv2.CV_32F,0,1)/8;nz=1/np.sqrt(gx*gx+gy*gy+.8);nx,ny=-gx*nz,-gy*nz
+    rel=1+np.clip(-nx*.62-ny*.72,-.42,.42)*.62;sp=np.clip(-nx*.5-ny*.62+.55*nz,0,1)**10*20
+    ao=1-.26*np.exp(-d1/2.6);Y,X=np.mgrid[0:h,0:w].astype(np.float32);Lm=np.zeros((h,w,3),np.float32)+np.array(L['amb'][::-1],np.float32)
+    for x,y,r,co,p in L['l']:
+        f=np.clip(1-np.hypot(X-x,(Y-y)*1.05)/r,0,1);f=f*f*(3-2*f)*p;Lm+=f[...,None]*np.array(co[::-1],np.float32)/255
+    vig=1-.34*np.clip(np.hypot((X-w/2)/w*1.15,(Y-h*.58)/h)-.34,0,1)*1.6
+    lum=(c.max(2)>236)&(c[...,2]>236)&(c[...,1]>176)&(c[...,0]<206)&(c[...,0]>70);em=cv2.GaussianBlur(lum.astype(np.float32),(0,0),1.2)[...,None]
+    o=c*Lm*(rel*ao*vig*(1+zg(h,w,120)*.035))[...,None]+sp[...,None]*np.array([.8,.95,1],np.float32);o=o*(1-em)+c*em*1.02
+    t=citeste('t_'+k).astype(np.float32);ta=t[...,3:]/255;o=o*(1-ta)+t[...,:3]*np.clip(Lm,.8,1.06)*ta
+    # profunzime: zidul moale, podeaua din față clară
+    s=np.clip((Y-660)/110,0,1)[...,None];o=cv2.GaussianBlur(o,(0,0),1.9)*(1-s)+cv2.GaussianBlur(o,(0,0),.7)*s
+    gl=cv2.GaussianBlur(c*em,(0,0),12)*.30+cv2.GaussianBlur(c*em,(0,0),46)*.42;o=255-(255-np.clip(o,0,255))*(255-np.clip(gl,0,255))/255
+    o+=rng.normal(0,1.4,(h,w,1)).astype(np.float32);scrie('d_'+k,np.clip(o,0,255).astype(np.uint8),84)
+if 'n' in what:
+    for k,L in M['LUM2'].items():moale(k,L)
+if 'm' in what:
+    for f in sorted(os.listdir('raw')):
+        if f.startswith('m_'):
+            im=pad(cv2.imread('raw/'+f,-1),8);mare='placuta' in f;scrie(f[:-4],lut(im,14 if mare else 11,.8,.06,1 if not mare else 3),88)

@@ -10,9 +10,23 @@ const obiect = id => ob('o_' + id), simb = id => ob('i_' + id, 's'), svgPot = id
 const PERS = ['radu', 'clandestin', 'curentul', 'sandu', 'ceapa', 'difuzor', 'nasutren', 'sforaitor', 'sile', 'tutu', 'bebe', 'locul47', 'intarziere', 'supra', 'familia', 'cazan', 'nasul', 'calc', 'veta', 'mirela', 'dosar', 'trotineta', 'ficus', 'functionara', 'paznic', 'xerox', 'portar', 'platforma', 'director', 'registratura', 'tanti', 'parcagiu', 'bormasina', 'controlor', 'costel', 'smecher', 'admin', 'taxi', 'gratar', 'parfumuri', 'regina', 'cioara', 'motan', 'tonomat', 'groapa', 'tramvai', 'vecina', 'gandac', 'mester', 'maidanez', 'porumbel', 'tantar', 'lift', 'antena'];
 const poza = (k, s = '') => `<img class="p${s}" src="img/${k}${s}.webp" alt="" draggable="false">`;
 const SPR = Object.fromEntries(PERS.map(k => [k, `<span class="sp ${k}">${poza(k)}</span>`]));
-const luptator = k => `<span class="sp ${k}">${poza(k)}${poza(k, '_a')}${poza(k, '_l')}</span>`;
-const decor = (k, extra = '') => `<i class="bgi ${k}" style="background-image:url(img/d_${k}.webp)"></i>${extra}<i class="praf"></i>`;
-const casaScarii = () => decor('scara', '<i class="bec"></i>'), terasa = () => decor('terasa'), nonstop = () => decor('nonstop'), banca = () => decor('banca'), blocTitlu = () => decor('titlu');
+const luptator = k => `<span class="umb" aria-hidden="true">${poza(k)}</span><span class="sp ${k}">${poza(k)}${poza(k, '_a')}${poza(k, '_l')}</span>`;
+// Decorurile vechi sunt o singură poză. Scenele noi (SCENE) au și lucruri mici care se mișcă, așezate în coordonatele desenului de 1600×900.
+const mis = (n, x, y, w, h, cls = '', st = '', poza_ = 1) => `<i class="mi ${cls}" style="left:${x / 16}%;top:${y / 9}%;width:${w / 16}%;height:${h / 9}%;${poza_ ? `background-image:url(img/m_${n}.webp);` : ''}${st}"></i>`;
+const lum = (x, y, w, h, c, cls, d = 0, st = '') => mis('', x, y, w, h, cls, `background:${c};animation-delay:-${d}s;${st}`, 0);
+const pisicaS = (x, y, k = 1) => mis('coada', x + 72 * k, y + 34 * k, 68 * k, 76 * k, 'coada') + mis('pisica', x, y, 108 * k, 117 * k, 'pisica');
+// ferestrele blocului de pe primul ecran: [coloană, rând, culoare, clasă]
+const fer = (c, r, cul, cls, d) => { const t = r / 9; return lum(950 - t * 58 + c * ((500 + t * 60) / 5.2), 100 + r * 88 - c * 14 * (1 - t), 62 + t * 8, 52, `linear-gradient(90deg,${cul} 46%,#f0dcae 46% 54%,${cul} 54%)`, cls, d, `transform:skewY(${-9 * (1 - t)}deg)`); };
+const SCENE = {
+  scara: () => mis('planta', 92, 338, 112, 127, 'planta') + mis('lampa', 755, -8, 90, 210, 'lampa') + lum(968, 439, 22, 22, 'radial-gradient(circle,#ff7a5a,#ff5a3c00 70%)', 'clip', 1) + lum(790, 224, 90, 26, 'linear-gradient(90deg,#0000 22%,#ff5a3c 22% 42%,#0000 42% 58%,#ff5a3c 58% 78%,#0000 78%) center/100% 6px no-repeat', 'clip', 0) + pisicaS(1290, 480, .98) + lum(132, 380, 9, 12, '#ffe6a8', 'fer', 2) + lum(356, 398, 9, 12, '#ffd27a', 'fer', 6),
+  palier: () => mis('planta', 1100, 382, 160, 181, 'planta') + lum(930, 632, 150, 14, '#8fd0ff', 'tv', 0, 'filter:blur(3px)') + lum(522, 632, 146, 11, 'linear-gradient(90deg,#0000 0 40%,#2a1410cc 44% 56%,#0000 60%)', 'pasi', 0) + mis('lampa', 755, -8, 90, 210, 'lampa') + pisicaS(420, 556, .84),
+  terasa: () => mis('nor', 40, 250, 330, 120, 'nor') + mis('nor', 1230, 130, 380, 138, 'nor', 'animation-delay:-31s') + mis('tricou', 730, 402, 96, 106, 'rufa') + mis('cearsaf', 842, 434, 104, 123, 'rufa', 'animation-delay:-1.2s') + mis('ciorapi', 962, 446, 84, 94, 'rufa', 'animation-delay:-2.1s') + lum(630, 254, 20, 20, 'radial-gradient(circle,#ff6a50 30%,#ff3a2000 70%)', 'clip', 0) + pisicaS(1420, 352, .92),
+  banca: () => mis('nor', 640, 130, 330, 120, 'nor') + pisicaS(880, 388, 1) + lum(430, 220, 290, 330, 'radial-gradient(closest-side at 50% 5%,#ffe0a055,#ffe0a000)', 'clip', 3),
+  nonstop: () => lum(1262, 214, 286, 560, '#eafffb', 'neon', 0),
+  titlu: () => mis('nor', 60, 330, 360, 131, 'nor') + mis('nor', 420, 90, 260, 95, 'nor', 'animation-delay:-24s') + fer(1, 2, '#ffd27a', 'fer', 1) + fer(3, 1, '#ffd27a', 'fer', 8) + fer(0, 5, '#ffbe5e', 'fer', 13) + fer(2, 6, '#ffd27a', 'fer', 5) + fer(4, 4, '#ffbe5e', 'fer', 17) + fer(2, 3, '#8fc8ff', 'tv', 0) + fer(4, 6, '#8fc8ff', 'tv', 3) + lum(1010, 690, 230, 130, 'radial-gradient(closest-side,#fff0b066,#ffd07a00)', 'clip', 4)
+};
+const decor = (k, extra = '') => SCENE[k] ? `<div class="sce ${k}"><i class="bgi" style="background-image:url(img/d_${k}.webp)"></i>${SCENE[k]()}</div><i class="praf"></i>` : `<i class="bgi ${k}" style="background-image:url(img/d_${k}.webp)"></i>${extra}<i class="praf"></i>`;
+const casaScarii = () => decor('scara'), palier = () => decor('palier'), terasa = () => decor('terasa'), nonstop = () => decor('nonstop'), banca = () => decor('banca'), blocTitlu = () => decor('titlu');
 
 // lucruri care zboară: img/zbor.webp, câte 6 pe rând
 const ZBOR = ["papuc", "sacosa", "borcan", "cartof", "colet", "stea", "patent", "fulger", "bula", "nota", "foaie", "stampila", "rosie", "pepene", "picatura", "bomba", "caramida", "moneda", "mic", "nor", "receptor", "ceapa", "samanta", "perna"];
