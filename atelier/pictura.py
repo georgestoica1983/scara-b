@@ -109,12 +109,20 @@ if 's' in what:
         k=f[2:-4];o=lut(pad(citeste('s_'+k),36));o=o[:36+int(373*3.2)];scrie(k,cv2.resize(o,None,fx=.46,fy=.46,interpolation=cv2.INTER_AREA),90)
 if 'c' in what:
     W,H=480,256;cols=7;ids=M['carti'];rows=-(-len(ids)//cols);A=np.zeros((rows*H,cols*W,3),np.float32)
-    T={'atac':((22,26,92),(40,90,190)),'abilitate':((66,44,22),(150,130,60)),'putere':((20,58,80),(50,150,205)),'pacoste':((46,40,46),(96,88,96))}
+    # fundal: miez luminos și raze în culoarea tipului (BGR: margine, miez)
+    T={'atac':((20,22,96),(60,120,240)),'abilitate':((88,48,14),(214,176,70)),'putere':((14,58,104),(80,205,255)),'pacoste':((52,40,48),(136,112,128))}
+    gy,gx=np.mgrid[0:H,0:W].astype(np.float32)
     for i,k in enumerate(ids):
-        d,l=[np.array(x,np.float32) for x in T[M['tip'][k]]];gy,gx=np.mgrid[0:H,0:W].astype(np.float32);r=np.hypot((gx-W/2)/W*1.5,(gy-H*.5)/H*1.25);t=np.clip(1.05-r*1.35,0,1)[...,None]
-        bg=d*.45*(1-t)+(l*t+d*(1-t))*t
-        bg=np.clip(bg,0,255);fg=lut(citeste('c_'+k),R=20,jos=.06)
-        sh=cv2.GaussianBlur(np.roll(fg[...,3],(9,9),(0,1)),(0,0),7).astype(np.float32)[...,None]/255;bg=bg*(1-.7*sh);A[i//cols*H:(i//cols+1)*H,i%cols*W:(i%cols+1)*W]=peste(bg,fg)
+        tip=M['tip'][k];d,l=[np.array(x,np.float32) for x in T[tip]];r=np.hypot((gx-W/2)/W*1.35,(gy-H*.52)/H*1.0);t=np.clip(1-r*1.45,0,1);t=(t*t*(3-2*t))[...,None]
+        un=np.arctan2(gy-H*.55,gx-W/2);raze=np.tanh(np.sin(un*11+.4)*3)*np.clip(r*2.2,0,1)*(.15 if tip in('atac','putere') else .06)
+        bg=(d*(1-t)+l*t*.92)*(1+raze[...,None])*(1+zg(H,W,60)[...,None]*.05)
+        if os.path.exists(f'raw/b_{k}.png'):
+            b=citeste('b_'+k).astype(np.float32);b=cv2.GaussianBlur(b,(0,0),2.4);bg=bg*(1-b[...,3:]/255)
+        bg=np.clip(bg,0,255);im=citeste('c_'+k);nou=k in M['scn'];p0=40 if nou else 0
+        if nou:im=cv2.copyMakeBorder(im,p0,p0,p0,p0,cv2.BORDER_REPLICATE)
+        fg=lut(im,R=17 if nou else 20,jos=.06,mic=.8 if nou else 1.0,contur=3 if nou else 4)
+        if nou:fg=fg[p0:-p0,p0:-p0]
+        sh=cv2.GaussianBlur(np.roll(fg[...,3],(9,9),(0,1)),(0,0),7).astype(np.float32)[...,None]/255;bg=bg*(1-.5*sh);A[i//cols*H:(i//cols+1)*H,i%cols*W:(i%cols+1)*W]=peste(bg,fg)
     scrie('carti',cv2.resize(np.clip(A,0,255).astype(np.uint8),None,fx=.75,fy=.75,interpolation=cv2.INTER_AREA),82)
 if 'o' in what:
     S=216;cols=10;ids=M['ob'];rows=-(-len(ids)//cols);A=np.zeros((rows*S,cols*S,4),np.uint8)
