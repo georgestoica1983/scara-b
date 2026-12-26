@@ -1,4 +1,5 @@
 // Cărțile legendare: 20 de scene (aceeași pânză ca în scenecarti.js)
+const SCN_U = {};
 {
 const cutie = (x, y, w, h, r, c = '#c8904c', extra = '') => G(F_(`M${-w}${-h}H${w}V${h}H${-w}Z`, c) + F_(`M${-w}${-h}H${w}V${-h + h * .5}H${-w}Z`, '#e4b478') + F_(`M${-w * .17}${-h}H${w * .17}V${h}H${-w * .17}Z`, '#f4dca0', 2) + extra, x, y, r);
 const inima = (x, y, k, r = 0, c = '#f0405c') => G(F_('M0 28Q-44-2-32-26-14-44 0-18 14-44 32-26 44-2 0 28Z', c) + L_('M-20-20q4-6 9-4', '#ffd0d8', 5), x, y, r, k);
@@ -93,4 +94,6 @@ SCN.zacusca = L_('M284 56q-14-16 0-30t0-30M320 52q-14-16 0-30t0-30M356 60q-14-16
   + L_('M136 142Q120 88 172 118M312 142Q360 92 366 142', '#3566b8', 0) + F_('M96 134H384L402 270H78Z', '#fffaf0') + L_('M92 160H388M88 192H392M84 226H396', '#3a74c8', 7) + L_('M136 136L126 262M344 136L354 262M298 136L302 262M180 136L176 262', '#d83a44', 7) + drum('M170 142Q170 196 238 196T308 142', 11, '#3a74c8')
   + G(F_('M-40-30H40V32H-40Z', '#ffe88a') + inima(0, 0, .72) + C_(0, -28, 7, '#d83a44'), 240, 214, -7, 1);
 for (const k of ['adevarul']) SCN[k] = `<g transform="translate(-6 0)">${SCN[k]}</g>`;
+// unelte folosite și de celelalte cărți
+Object.assign(SCN_U, { cutie, inima, zig, drum, cioburi, semafor, borcan, nota, telefonas, fuge, bust });
 }
