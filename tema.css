@@ -173,3 +173,5 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 .stea{position:absolute;right:-.35em;top:-.4em;width:1.9em;height:1.9em;z-index:2;background:linear-gradient(150deg,#fff6c0 20%,#ffc62c 48%,#d8861a);clip-path:polygon(50% 0,62% 34%,98% 35%,69% 57%,79% 92%,50% 71%,21% 92%,31% 57%,2% 35%,38% 34%);filter:drop-shadow(0 0 0 #000);pointer-events:none}.card.plus .cost{box-shadow:0 0 0 .13em #17100b,0 .2em .4em #000a}
 .hand.mic .card:not(.sel) .stea{font-size:14px}
 @media(prefers-reduced-motion:reduce){.card.r3 .art::before{display:none}}
+.mini i:has(span+span){font-size:13px;gap:1px}.mini i:has(span+span) .ob.s{width:15px;height:15px}
+.mini i.lat:has(span+span){font-size:12px;gap:0;letter-spacing:-.03em}.mini i.lat .ob.s{width:13px;height:13px}
