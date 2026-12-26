@@ -16,7 +16,8 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 
 ### Aspect
 - [x] Cărți cu scene: cele 12 de pornire, ramă de aur la legendare, stea la cele îmbunătățite
-- [ ] Cărți cu scene: celelalte 109, întâi legendarele
+- [x] Cărți cu scene: cele 20 legendare
+- [ ] Cărți cu scene: celelalte 89 (rare, apoi comune)
 - [ ] Harta desenată ca bloc, stradă și tren
 - [ ] Personaje mai vii: poziții intermediare, clipit, Clandestini diferiți
 
