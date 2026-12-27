@@ -106,7 +106,7 @@ function peScurt(c) {
   if (D) { const b = v[+D[1]]; cif('atac', C ? daune(b, C.st, null, k.m ? v[1] : 1) : b, b, x); } if (B) { const b = v[+B[1]]; cif('bloc', C ? aparare(b) : b, b); }
   for (const [ic, re] of [['barfa', /\{(\d)\} Bârfă/], ['tens', /\{(\d)\} Tensiune/], ['sacose', /\{(\d)\|Sacoș/], ['nervi', /\{(\d)\} Nervi/], ['expus', /\{(\d)\} Expus/], ['molesit', /\{(\d)\} Moleșit/], ['camara', /\{(\d)\} în Cămară/]]) { const m = k.d.match(re); if (m && o.length < 2) cif(ic, v[+m[1]], v[+m[1]]); }
   const lung = Math.max(...k.n.split(/[ -]/).map(w => w.length));
-  return `<span class="mini"><b style="font-size:${Math.min(13, 118 / lung).toFixed(1)}px">${k.n}${c.u ? '+' : ''}</b><i${x && o.length > 1 ? ' class="lat"' : ''}>${o.join('')}</i></span>`;
+  return `<span class="mini"><b style="font-size:${Math.min(k.n.length > 17 ? 11 : 13, 118 / lung).toFixed(1)}px">${k.n}${c.u ? '+' : ''}</b><i${x && o.length > 1 ? ' class="lat"' : ''}>${o.join('')}</i></span>`;
 }
 function htmlCarte(c, extra = '', tag = 'button') {
   const k = CARTI[c.id], q = cost(c), b = k.c;

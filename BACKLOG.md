@@ -21,7 +21,7 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 - [x] Cărți cu scene: cele 12 rare ale lui Tanti Veta
 - [x] Cărți cu scene: cele 13 rare ale Mirelei
 - [x] Cărți cu scene: cele 17 pentru toți eroii (7 rare, 10 comune)
-- [ ] Cărți cu scene: ultimele 34 (20 comune ale eroilor, 14 pacoste)
+- [x] Cărți cu scene: ultimele 34 (20 comune ale eroilor, 14 pacoste). Toate cele 121 sunt gata
 - [ ] Harta desenată ca bloc, stradă și tren
 - [ ] Personaje mai vii: poziții intermediare, clipit, Clandestini diferiți
 

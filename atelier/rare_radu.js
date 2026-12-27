@@ -62,4 +62,5 @@ SCN.traseu = capC('radu', 0, 240, 124, 1.12, 6, { bland: 1, spr: '#2a1810' }, 0)
   + L_('M118 236L140 214H214V162H290', '#e8302c', 10) + C_(118, 238, 9, '#e8302c') + bloculet(338, 166, 1.08, '#e8a04c', F_('M-14 10H14V32H-14Z', '#a82c3c')) + F_('M314 206H362V240H314Z', '#3566b8') + TX(338, 232, 28, '#ffffff', 'B')
   + G(MANI.pumn('#cf9468'), 88, 184, 4, 1.35) + G(MANI.pumn('#cf9468'), 392, 184, 176, 1.35);
 SCN.colet = `<g transform="translate(-24 0)">${SCN.colet}</g>`;
+Object.assign(SCN_U, { masina, banut });
 }

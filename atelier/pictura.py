@@ -110,7 +110,7 @@ if 's' in what:
 if 'c' in what:
     W,H=480,256;cols=7;ids=M['carti'];rows=-(-len(ids)//cols);A=np.zeros((rows*H,cols*W,3),np.float32)
     # fundal: miez luminos și raze în culoarea tipului (BGR: margine, miez)
-    T={'atac':((20,22,96),(60,120,240)),'abilitate':((88,48,14),(214,176,70)),'putere':((14,58,104),(80,205,255)),'pacoste':((52,40,48),(136,112,128))}
+    T={'atac':((20,22,96),(60,120,240)),'abilitate':((88,48,14),(214,176,70)),'putere':((14,58,104),(80,205,255)),'pacoste':((78,26,62),(196,104,164))}
     gy,gx=np.mgrid[0:H,0:W].astype(np.float32)
     for i,k in enumerate(ids):
         tip=M['tip'][k];d,l=[np.array(x,np.float32) for x in T[tip]];r=np.hypot((gx-W/2)/W*1.35,(gy-H*.52)/H*1.0);t=np.clip(1-r*1.45,0,1);t=(t*t*(3-2*t))[...,None]
