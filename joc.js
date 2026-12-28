@@ -398,12 +398,21 @@ function sare(el, dir, dur = 470, dist = 0) {
   const s = el?.querySelector('.spr'); if (!s || RAPID) return; const w = s.offsetWidth, d = Math.min(150, dist || w * .3) * dir;
   if (fara()) return anim(el, 'sar', dur);
   s.animate([{ transform: 'none' }, { transform: `translateX(${-dir * w * .09}px) rotate(${-dir * 5}deg) scale(1.03,.96)`, offset: .2, easing: 'cubic-bezier(.5,0,.9,.4)' }, { transform: `translateX(${d}px) rotate(${dir * 4}deg) scale(1.05,.98)`, offset: .4 }, { transform: `translateX(${d * .92}px) rotate(${dir * 2}deg)`, offset: .62, easing: 'ease-in-out' }, { transform: 'none' }], { duration: dur });
-  setTimeout(() => anim(el, 'sar', dur * .52), dur * .2);
+  if (s.querySelector('.p_v')) anim(el, 'av', dur * .26); setTimeout(() => anim(el, 'sar', dur * .52), dur * .2);
 }
 function recul(el, dir, n = 5) {
   if (!el || RAPID) return; anim(el, 'lov', 400); const s = el.querySelector('.spr'); if (!s || fara()) return; const k = dir * Math.min(46, 12 + n * 1.3), g = dir * Math.min(13, 3 + n * .35);
   s.animate([{ transform: 'none', filter: 'brightness(2.4)' }, { transform: `translateX(${k}px) rotate(${g}deg) scale(.96,1.02)`, filter: 'brightness(1.5)', offset: .22, easing: 'ease-out' }, { transform: `translateX(${-k * .16}px) rotate(${-g * .2}deg)`, filter: 'none', offset: .68 }, { transform: 'none', filter: 'none' }], { duration: 400 });
 }
+// eroul ține o clipă o poziție: apar (se apără), bucur (a câștigat)
+const pozitie = (c, ms) => { const e = $('.er'); if (e) anim(e, c, ms); };
+// dacă stai mult pe gânduri, eroul se plictisește
+let plic = 0;
+function nerabdare() {
+  clearTimeout(plic); const e = $('.er'); if (!e) return; e.classList.remove('pl'); if (fara() || !C || C.gata) return;
+  plic = setTimeout(() => { const q = $('.er'); if (q && C && !C.ocupat && !C.gata && !document.hidden && !q.classList.contains('istovit')) { q.classList.add('pl'); plic = setTimeout(nerabdare, 4200); } else nerabdare(); }, 9000);
+}
+['pointerdown', 'keydown'].forEach(k => document.addEventListener(k, nerabdare, true));
 const gest = (el, tare) => { const s = el?.querySelector('.spr'); if (s && !fara()) s.animate([{ transform: 'none' }, { transform: 'scale(1.05,.93)', offset: .25 }, { transform: `translateY(${tare ? -20 : -12}px) scale(.97,1.06)`, offset: .55 }, { transform: 'scale(1.02,.98)', offset: .82 }, { transform: 'none' }], { duration: tare ? 480 : 360, easing: 'ease-out' }); };
 // ce aruncă fiecare carte sau mutare; restul lovesc de aproape
 const ZB_CARTE = { papuc: 'papuc', sacosacap: 'sacosa', rastoarna: 'sacosa', muraturi: 'borcan', predica: 'bula', cartofi: 'cartof', colet: 'colet', fragil: 'colet', expres: 'colet', bacsis: 'moneda', recenzie: 'stea', claxon: 'nota', patent: 'patent', scurt: 'fulger', curent: 'fulger', scantei: 'fulger', cablu: 'fulger', fulger: 'fulger', livreaza: 'colet', retur: 'colet', borcanarunc: 'borcan', nuatinge: 'fulger' };
@@ -427,7 +436,7 @@ function taie(n) { // inamicul lovește jucătorul; întoarce viața pierdută
   const a = Math.min(C.blk, n); C.blk -= a; let r = n - a;
   if (r > 0 && C.st.camara) { const q = Math.min(r, C.st.camara); r -= q; pune(C.st, 'camara', -q); if (r > 0) pluteste('eu', 'Cămara, goală!', '#8fc48a', 1); }
   if (r > 0 && C.st.paza) { pune(C.st, 'paza', -1); pluteste('eu', 'Am un văr!', '#ffd23c'); return; }
-  if (!r) { pluteste('eu', 'Blocat', '#9cc4f2'); SUN.bloc(); anim($('.er'), 'scut', 300); return; }
+  if (!r) { pluteste('eu', 'Blocat', '#9cc4f2'); SUN.bloc(); anim($('.er'), 'scut', 300); pozitie('apar', 650); return; }
   if (r <= 5 && are('telefon')) r = 1;
   S.hp = Math.max(0, S.hp - r); pluteste('eu', '-' + r, '#ff8a7a'); if (are('pres') && !C.pres) { C.pres = 1; C.blk += 9; pluteste('eu', '+9', '#9cc4f2', 1); } SUN.lov(); recul($('.er'), -1, r); if (FEL !== 'arunca') fx($('.er'), 'rau'); if (r > 9) anim($('.fight'), 'zgudui', 320);
 }
@@ -494,7 +503,7 @@ function ecranLupta() {
   C = { fel, tura: 0, e: 0, blk: 0, st: {}, mana: [], tras: S.proba ? S.pachet.map(noua) : amesteca(S.pachet.map(noua)), dec: [], cons: [], jucate: 0, total: 0, primul: 1, sel: null, tinta: 0, ocupat: true, gata: false };
   C.en = inam.map((id, i) => { const d = INAMICI[id], tarziu = act() === 1 && fel === 'lupta' && S.et > 5 ? 1.15 : 1, hp = Math.round(rnd(...d.hp) * dif().pv * tarziu * (tr(8) ? 1.1 : 1) * (regula('promotie') ? 1.15 : 1)); return { id, i, hp, max: hp, blk: 0, st: {}, k: d.r ? i % d.seq.length : 0, int: null }; });
   C.en.forEach(e => { const s = { calc: { blocat: 1 }, curentul: { vant: 1 }, locul47: { bagaje: 1 }, intarziere: { minute: 5 }, familia: { unsprezece: 11 }, supra: S.spaga ? { nervi: Math.min(4, 2 * S.spaga) } : {} }[e.id]; Object.assign(e.st, s); if (e.id === 'nasutren') C.vin = ['spaga']; }); C.en.forEach(planifica); bara();
-  app.innerHTML = `<div class="fight"><div class="stage ${fel === 'boss' ? 'sus' : ''}">${bg(fundal())}<div class="er" style="--lx:-12px;--sx:40px"><div class="spr">${luptator(eroul())}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div><div class="ens n${C.en.length}">${C.en.map((e, i) => `<div class="en" data-e="${i}" style="--h:${400 * (INAMICI[e.id].s || 1)}px"><div class="int"></div><div class="spr">${luptator(e.id)}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div>`).join('')}</div></div><div class="hand"></div><div class="ctl"><button class="pil" id="pt" aria-label="Teancul de tras"></button><div class="enr" data-tip="Energie|O cheltui ca să joci cărți."></div><div id="hint" aria-live="polite"></div><button class="pil" id="pd" aria-label="Teancul de decartate"></button><button class="btn" id="stop">Gata tura</button></div></div>`;
+  app.innerHTML = `<div class="fight"><div class="stage ${fel === 'boss' ? 'sus' : ''}">${bg(fundal())}<div class="er" style="--lx:-12px;--sx:40px"><div class="spr">${luptator(eroul())}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div><div class="ens n${C.en.length}">${C.en.map((e, i) => `<div class="en" data-e="${i}" style="--h:${400 * (INAMICI[e.id].s || 1)}px"><div class="int"></div><div class="spr">${luptator(e.id, e.id === 'clandestin' ? (i + S.et + 1) % 4 : 0)}</div><div class="hud" style="width:100%;display:grid;justify-items:center"></div></div>`).join('')}</div></div><div class="hand"></div><div class="ctl"><button class="pil" id="pt" aria-label="Teancul de tras"></button><div class="enr" data-tip="Energie|O cheltui ca să joci cărți."></div><div id="hint" aria-live="polite"></div><button class="pil" id="pd" aria-label="Teancul de decartate"></button><button class="btn" id="stop">Gata tura</button></div></div>`;
   C.en.forEach((e, i) => { e.el = app.querySelector(`[data-e="${i}"]`); e.el.onclick = () => { if (C.sel) joaca(C.sel, e); }; });
   $('#stop').onclick = gataTura; $('#pt').onclick = () => veziTeanc('De tras', C.tras); $('#pd').onclick = () => veziTeanc('Decartate', C.dec.concat(C.cons));
   marime();
@@ -514,7 +523,7 @@ function planifica(e) {
 }
 // Calculatorul din 1998: blochează cărți, dar lasă mereu măcar trei libere
 function blocheaza() { const e = vii().find(e => e.st.blocat); if (!e) return; amesteca(C.mana.filter(c => typeof costBaza(c) !== 'string' || costBaza(c) === 'X')).slice(3).slice(0, e.st.blocat).forEach(c => c.bloc = 1); }
-async function turaMea() {
+async function turaMea() { nerabdare();
   const L = C; C.tura++; if (C.tura > 1 && !C.st.incuiat) C.blk = Math.min(C.blk, are('carut') ? 6 : 0); C.jucate = 0; C.e = enMax(); C.en.forEach(e => { e.luat = 0; e.prins = 0; }); if (C.rebus) { C.e++; C.rebus = 0; } if (C.st.geam && C.tura % 3 === 0) C.e += C.st.geam;
   C.tunel = act() === 4 && S.boss !== undefined && !(C.fel === 'boss' && S.boss === 'intarziere') && C.tura % 4 === 3; const sc = $('.stage'); if (sc) sc.classList.toggle('tunel', C.tunel); if (C.tunel) banda('Tunel!');
   if (C.st.vin) C.blk += C.st.vin; if (C.st.pivnita) pune(C.st, 'camara', C.st.pivnita);
@@ -526,7 +535,7 @@ async function turaMea() {
 function sfarsit() {
   if (C.gata) return true;
   if (S.hp <= 0) { C.gata = true; const L = C; deseneaza(); SUN.pierd(); stai(900).then(() => L === C && ecranFinal(false)); return true; }
-  if (!vii().length) { C.gata = true; const L = C; deseneaza(); stai(800).then(() => L === C && castig()); return true; }
+  if (!vii().length) { C.gata = true; const L = C; deseneaza(); if (!RAPID) setTimeout(() => { if (L === C) { pozitie('bucur', 3000); gest($('.er'), 1); } }, 420); stai(fara() ? 800 : 1500).then(() => L === C && castig()); return true; }
   return false;
 }
 const potJuca = c => !c.bloc && !(regula('liniste') && C.jucate >= 4) && S.lei >= (CARTI[c.id].lei || 0) && (typeof cost(c) === 'number' ? cost(c) <= C.e : cost(c) === 'X');
@@ -538,7 +547,7 @@ function joaca(c, t) {
   const x = C.e; C.e -= cost(c) === 'X' ? C.e : cost(c); C.mana.splice(C.mana.indexOf(c), 1); C.sel = null; SUN.carte(); S.stat.carti++;
   const gx = ctx(c, t, x), zb = ZB_CARTE[c.id], er = $('.er');
   (C.pleaca ||= {})[c.uid] = [k.t === 'putere' ? 'putere' : k.cons ? 'cons' : k.t, cereTinta(c) && t ? t.el : null];
-  if (!RAPID && er) { if (k.t === 'atac') { INT = zb ? 330 : 190; FEL = zb ? 'arunca' : ''; const u = (t || vii()[0]).el; sare(er, 1, 470, zb ? 0 : Math.max(40, (centru(u)[0] - centru(er)[0]) * .5)); C.imp = performance.now() + INT; } else gest(er, k.t === 'putere'); }
+  if (!RAPID && er) { if (k.t === 'atac') { INT = zb ? 330 : 190; FEL = zb ? 'arunca' : ''; const u = (t || vii()[0]).el; sare(er, 1, 470, zb ? 0 : Math.max(40, (centru(u)[0] - centru(er)[0]) * .5)); C.imp = performance.now() + INT; } else { gest(er, k.t === 'putere'); if (/\{B\d/.test(k.d)) pozitie('apar', 850); } }
   const dublu = C.st.dublu; if (dublu) pune(C.st, 'dublu', -1); k.f(gx);
   if (dublu && S.hp > 0 && vii().length) { if (!RAPID && INT) INT += 220; k.f(ctx(c, t && t.hp <= 0 ? vii()[0] : t, x)); }
   if (k.t === 'atac') { if (C.st.faza) gx.tens(C.st.faza); } if (k.t === 'putere' && are('bibelou')) trage(1);
@@ -656,6 +665,7 @@ function puneHud(o, el, hp, max, blk, st, nume) {
 }
 function desInamici() {
   if (!C || !$('.fight')) return;
+  $('.er').classList.toggle('istovit', S.hp > 0 && S.hp <= S.max * .3);
   for (const e of C.en) {
     const h = e.el.querySelector('.hud');
     if (e.hp <= 0) { if (!e.el.classList.contains('mort')) { const [x, y, , q] = centru(e.el, .9); if (e.caz) stropi(x, y, '#b8a888', 9); e.el.classList.add('mort'); } puneHud(e, h, 0, e.max, 0, {}, INAMICI[e.id].n); continue; }

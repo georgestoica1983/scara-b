@@ -24,7 +24,8 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 - [x] Cărți cu scene: ultimele 34 (20 comune ale eroilor, 14 pacoste). Toate cele 121 sunt gata
 - [x] Harta: blocul în secțiune, omulețul care merge, traseele aprinse la apăsare lungă
 - [x] Harta: cartierul, Instituția și trenul (câmpul trece pe lângă tren după plecare)
-- [ ] Personaje mai vii: poziții intermediare, clipit, Clandestini diferiți
+- [x] Eroii: clipesc, își iau avânt, se apără, obosesc, se bucură, se plictisesc. Patru Clandestini diferiți
+- [ ] Ceilalți inamici: clipit și avânt
 
 ### 2. Echilibru
 - [ ] Administratorul: l-am slăbit puțin (152 PV). Așteptăm părerea unor jucători adevărați.

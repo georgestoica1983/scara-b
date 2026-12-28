@@ -30,8 +30,8 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 .spr{position:relative}.spr::before{content:"";position:absolute;left:8%;right:8%;bottom:-9px;height:24px;border-radius:50%;background:radial-gradient(closest-side,#000d,#0000)}
 .sp{display:block;width:100%;height:100%;position:relative;pointer-events:none}.sp img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .en,.er{container-type:inline-size}.spr{flex:0 1 auto;height:min(var(--h,400px),168cqw);min-height:0}.spr .sp{position:absolute;inset:0}.spr .sp img{position:absolute;bottom:0;left:50%;width:auto;max-width:none;height:100%;translate:-50% 0}
-.spr .p_a,.spr .p_l{visibility:hidden}.sar .p,.lov .p,.mort .p{visibility:hidden}.sar:not(.lov) .p_a,.lov .p_l,.mort .p_l{visibility:visible}
-.spr .p{animation:resp 3s ease-in-out infinite;transform-origin:50% 100%}.spr .tantar .p{animation:zb 1.5s ease-in-out infinite}.lift .p,.antena .p{animation-duration:4.4s}
+.spr .pz{visibility:hidden;transform-origin:50% 100%}.spr .pz.p,.spr .pz.p_c{visibility:visible}.istovit .sp .pz.pz{visibility:hidden}.istovit .sp .pz.p_o{visibility:visible}.pl .sp .pz.pz{visibility:hidden}.pl .sp .pz.p_p{visibility:visible}.apar .sp .pz.pz{visibility:hidden}.apar .sp .pz.p_b{visibility:visible}.bucur .sp .pz.pz{visibility:hidden}.bucur .sp .pz.p_w{visibility:visible}.av .sp .pz.pz{visibility:hidden}.av .sp .pz.p_v{visibility:visible}.sar .sp .pz.pz{visibility:hidden}.sar .sp .pz.p_a{visibility:visible}.lov .sp .pz.pz{visibility:hidden}.lov .sp .pz.p_l{visibility:visible}.mort .sp .pz.pz{visibility:hidden}.mort .sp .pz.p_l{visibility:visible}
+.spr .p,.spr .p_c,.spr .p_o,.spr .p_p,.spr .p_w{animation:resp 3s ease-in-out infinite;transform-origin:50% 100%}.spr .pz.p_o{animation-duration:1.5s}.spr .pz.p_c{animation:resp 3s ease-in-out infinite,clipeste var(--cl,4.4s) steps(1) infinite}@keyframes clipeste{0%,95.4%{opacity:0}95.5%,99%{opacity:1}99.1%,100%{opacity:0}}.spr .tantar .p{animation:zb 1.5s ease-in-out infinite}.lift .p,.antena .p{animation-duration:4.4s}
 .sar .spr,.lov .spr{animation:none}
 .tinta .en:not(.mort) .spr{filter:drop-shadow(0 0 7px #ffe1a0)}.en.pe .spr{filter:drop-shadow(0 0 4px #ffb03c) drop-shadow(0 0 12px #ff8a2a)!important}
 .nme{background:none;color:#f6e8c4;font:700 18px/1 var(--h1);text-shadow:0 2px 0 #000,0 0 6px #000,0 0 3px #000;padding:2px 0 4px;position:relative}
@@ -209,3 +209,4 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 .a2 .intr{background-image:url(img/h_jos2.webp)}.a3 .intr{background-image:url(img/h_jos3.webp)}.a4 .intr{background-image:url(img/h_jos4.webp)}
 .camp{position:sticky;top:0;height:0;z-index:0}.camp b{position:absolute;left:0;right:0;top:0;height:100vh;overflow:hidden;display:block}.camp i{position:absolute;left:0;right:0;top:-800px;bottom:0;background:url(img/h_camp.webp) center top/800px 800px;filter:brightness(.62) saturate(.8) hue-rotate(12deg)}
 .plecat .camp i{animation:camp 7s linear infinite}@keyframes camp{from{transform:none}to{transform:translateY(800px)}}.plecat .intr{visibility:hidden}.map .leg{z-index:9}
+@media(prefers-reduced-motion:reduce){.spr .pz.p_c{display:none}}
