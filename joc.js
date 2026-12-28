@@ -212,27 +212,29 @@ function deAici(r, c) {
   rand.forEach(a => dr.add(NR - 1 + '.' + a + '.b')); return { nod, dr };
 }
 const CAMERE = 8; // primele opt sunt locuite, ultimele patru sunt holuri, puse în spatele opririlor
-const camera = (r, c, nod) => { const k = nod ? CAMERE + (r + c * 3) % 4 : (r * 3 + c * 5) % CAMERE; return `<i class="cam"><i style="background-position:${k % 4 / 3 * 100}% ${Math.floor(k / 4) / 2 * 100}%"></i></i>`; };
+const camera = (r, c, nod) => { const k = nod ? CAMERE + (r + c * 3) % 4 : (r * 3 + c * 5) % CAMERE; // imaginea vine din stil, după act
+  return `<i class="cam"><i style="background-position:${k % 4 / 3 * 100}% ${Math.floor(k / 4) / 2 * 100}%"></i></i>`; };
 function ecranHarta() {
   C = null; S.cur = null; salveaza(); bara(); ascundeTip();
-  let rows = '', nod = '', lin = ''; const a1 = act() === 1, a2 = act() === 2, a3 = act() === 3, a4 = act() === 4;
+  let rows = '', nod = '', lin = ''; const a1 = act() === 1, a2 = act() === 2, a3 = act() === 3, a4 = act() === 4, pfx = 'img/h_o' + (a1 ? '' : act());
   const facut = (r, c) => S.drum[r] === c, inca = S.et >= 0 ? deAici(S.et, S.col) : null;
   const drum = (r, c, d, sef) => { const f = !sef && facut(r, c) && facut(r + 1, d), k = r + '.' + c + '.' + (sef ? 'b' : d), stins = !f && inca && !inca.dr.has(k), q = curba(r, c, d), p = `<path d="M${q[0]} ${q[1]}C${q.slice(2).join(' ')}"`;
-    const st = a1 ? [['#17100b', 21], [f ? '#d8452f' : '#d9a765', 15], [f ? '#8f2418' : '#94602f', 15, '3 6']] : [['#17100b', 13], [f ? '#c8402a' : sef ? '#ffcf24' : '#c08f2c', 8], ...a2 ? [['#1b1f22', 5]] : []];
-    if (f) st.push(['#fff0cf', a1 ? 5 : 3, '5 11']); // urme de pași
+    // scări în bloc, străzi în cartier, covor de hol la Instituție, podețe între vagoane
+    const st = [['#17100b', 21], ...f ? [['#d8452f', 15], ['#8f2418', 15, '3 6']] : a1 ? [['#d9a765', 15], ['#94602f', 15, '3 6']] : a2 ? [['#646a80', 15], ['#fff4dc', 2.5, '9 8']] : a3 ? [['#e0c070', 15], ['#3f8a78', 9]] : [['#c4ccd8', 15], ['#6a7488', 15, '2 5']]];
+    if (f) st.push(['#fff0cf', 5, '5 11']); // urme de pași
     lin += `<g data-dr="${k}"${stins ? ' class="stins"' : ''}>${st.map(([co, w, l]) => `${p} stroke="${co}" stroke-width="${w}"${l ? ` stroke-dasharray="${l}"` : ''}/>`).join('')}</g>`; };
   for (let r = NR - 1; r >= 0; r--) {
-    rows += `<div class="rd"><span>${a2 || a3 || a4 ? r + 1 : r || 'P'}</span>${[0, 1, 2, 3, 4].map(c => { if (a1) return camera(r, c, S.harta[r][c]); const k = (r * 7 + c * 5 + (r * c) % 3) % 6; return `<i class="fer">${a2 ? (r + c * 2) % 3 ? ob('w_u' + k) : '' : ob('w_f' + k)}</i>`; }).join('')}</div>`;
+    rows += `<div class="rd"><span>${a2 || a3 || a4 ? r + 1 : r || 'P'}</span>${[0, 1, 2, 3, 4].map(c => camera(r, c, S.harta[r][c])).join('')}</div>`;
     S.harta[r].forEach((n, c) => {
       if (!n) return;
       if (r < NR - 1) n.l.forEach(d => drum(r, c, d)); else drum(r, c, 0, 1);
       const l = liber(r, c), g = r <= S.et, st = !l && !facut(r, c) && (g || inca && !inca.nod.has(r + '.' + c));
-      nod += `<button class="nod ${l ? 'liber' : g ? 'gata' : ''} ${facut(r, c) ? 'aici' : ''} ${st ? 'stins' : ''}" data-r="${r}" data-c="${c}" ${l ? '' : 'aria-disabled="true" tabindex="-1"'} style="left:calc(var(--st) + (100% - var(--st)) * ${HX(c) / 100});top:${HY(r)}%" aria-label="${NUME_NOD[n.t]}, ${locul(r).toLowerCase()}" data-tip="${NUME_NOD[n.t]}|${{ L: 'Lei și o carte nouă.', E: 'Inamic puternic. Lasă în urmă un obiect.', P: 'Recuperezi viață sau îmbunătățești o carte.', M: 'Cărți, obiecte și poțiuni pe lei.', I: 'Se poate întâmpla orice.', C: 'Un obiect pe gratis.' }[n.t]}">${a1 ? `<img src="img/h_o_${n.t}.webp" alt="" draggable="false">` : ''}${simb(SIMB_NOD[n.t])}</button>`;
+      nod += `<button class="nod ${l ? 'liber' : g ? 'gata' : ''} ${facut(r, c) ? 'aici' : ''} ${st ? 'stins' : ''}" data-r="${r}" data-c="${c}" ${l ? '' : 'aria-disabled="true" tabindex="-1"'} style="left:calc(var(--st) + (100% - var(--st)) * ${HX(c) / 100});top:${HY(r)}%" aria-label="${NUME_NOD[n.t]}, ${locul(r).toLowerCase()}" data-tip="${NUME_NOD[n.t]}|${{ L: 'Lei și o carte nouă.', E: 'Inamic puternic. Lasă în urmă un obiect.', P: 'Recuperezi viață sau îmbunătățești o carte.', M: 'Cărți, obiecte și poțiuni pe lei.', I: 'Se poate întâmpla orice.', C: 'Un obiect pe gratis.' }[n.t]}"><img src="${pfx}_${n.t}.webp" alt="" draggable="false">${simb(SIMB_NOD[n.t])}</button>`;
     });
   }
   const bl = S.et === NR - 1;
-  app.innerHTML = `<div class="map ${a1 ? 'a1' : a2 ? 'a2' : a3 ? 'a3' : 'a4'}"><div class="bloc" style="--st:${innerWidth > 640 ? 58 : 34}px"><div class="acop"></div><button class="bossn ${bl ? 'liber' : ''}" ${bl ? '' : 'disabled'} data-boss data-tip="${INAMICI[S.boss].n}|Te așteaptă ${a4 ? S.boss === 'intarziere' ? 'pe ultimul peron' : 'în capul trenului' : a3 ? 'în camera 13' : a2 ? 'la capăt de linie' : 'pe terasă'}." aria-label="Boss: ${INAMICI[S.boss].n}">${SPR[S.boss]}</button>${rows}<svg class="tv" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">${lin.replace(/<path/g, '<path vector-effect="non-scaling-stroke"')}</svg>${nod}<div class="intr"><i></i></div><div class="omul" aria-hidden="true"><span>${SPR[S.erou]}</span></div></div><div class="leg">${S.zi ? `<button class="zir" data-tip="${REGULI[S.regula].join('|')}"><b>Cursa zilei:</b> ${REGULI[S.regula][0]}</button>` : ''}${Object.keys(SIMB_NOD).map(k => `<span>${simb(SIMB_NOD[k])}${NUME_NOD[k]}</span>`).join('')}</div></div>`;
-  const m = $('.map'), tinta = bl ? 0 : m.scrollHeight - m.clientHeight - Math.max(0, S.et - 1) * 104; m.scrollTop = tinta;
+  app.innerHTML = `<div class="map a${act()} ${a4 && S.et >= 0 ? 'plecat' : ''}">${a4 ? '<div class="camp" aria-hidden="true"><b><i></i></b></div>' : ''}<div class="bloc" style="--st:${innerWidth > 640 ? 58 : 34}px"><div class="acop"></div><button class="bossn ${bl ? 'liber' : ''}" ${bl ? '' : 'disabled'} data-boss data-tip="${INAMICI[S.boss].n}|Te așteaptă ${a4 ? S.boss === 'intarziere' ? 'pe ultimul peron' : 'în capul trenului' : a3 ? 'în camera 13' : a2 ? 'la capăt de linie' : 'pe terasă'}." aria-label="Boss: ${INAMICI[S.boss].n}">${SPR[S.boss]}</button>${rows}<svg class="tv" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">${lin.replace(/<path/g, '<path vector-effect="non-scaling-stroke"')}</svg>${nod}<div class="intr"><i></i></div><div class="omul" aria-hidden="true"><span>${SPR[S.erou]}</span></div></div><div class="leg">${S.zi ? `<button class="zir" data-tip="${REGULI[S.regula].join('|')}"><b>Cursa zilei:</b> ${REGULI[S.regula][0]}</button>` : ''}${Object.keys(SIMB_NOD).map(k => `<span>${simb(SIMB_NOD[k])}${NUME_NOD[k]}</span>`).join('')}</div></div>`;
+  const m = $('.map'), b = $('.bloc'), sus = b.offsetTop + HY(Math.min(NR - 1, S.et + 1)) / 100 * b.clientHeight - 62, tinta = bl ? 0 : m.scrollHeight - m.clientHeight - Math.max(0, S.et - 1) * 104; m.scrollTop = Math.min(tinta, sus); // pe ecrane joase, oprirea următoare trebuie să se vadă
   asazaOmul(S.et < 0 ? [50, 104] : [HX(S.col), HY(S.et)]);
   app.querySelectorAll('.nod.liber').forEach(b => b.onclick = () => { if (!lung) mergi(+b.dataset.c, () => intra(+b.dataset.r, +b.dataset.c)); });
   if (bl) $('.bossn').onclick = () => mergi(0, () => { S.et = NR; S.cur = { t: 'lupta', inam: [S.boss], fel: 'boss' }; SUN.pas(); reia(); });

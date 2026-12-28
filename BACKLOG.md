@@ -23,7 +23,7 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 - [x] Cărți cu scene: cele 17 pentru toți eroii (7 rare, 10 comune)
 - [x] Cărți cu scene: ultimele 34 (20 comune ale eroilor, 14 pacoste). Toate cele 121 sunt gata
 - [x] Harta: blocul în secțiune, omulețul care merge, traseele aprinse la apăsare lungă
-- [ ] Harta: cartierul, Instituția și trenul desenate la fel
+- [x] Harta: cartierul, Instituția și trenul (câmpul trece pe lângă tren după plecare)
 - [ ] Personaje mai vii: poziții intermediare, clipit, Clandestini diferiți
 
 ### 2. Echilibru
