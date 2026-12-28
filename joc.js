@@ -148,7 +148,8 @@ function alegeCarte(titlu, filtru, imb) {
   });
 }
 const ajutor = () => { fereastra(`<h2>Cum se joacă</h2><div class="ajut">
-<p><b>Scopul:</b> pleci de la Scara B cu o întrebare și cauți răspunsul din om în om. Urci blocul până pe terasă, apoi străbați cartierul până la capătul liniei de tramvai și intri în Instituție, până la camera 13. De acolo te întorci acasă cu trenul de noapte. În tunel, o tură, nu se vede ce pregătesc inamicii. Pe hartă alegi drumul: mergi doar pe țeava galbenă sau pe șine.</p>
+<p><b>Scopul:</b> pleci de la Scara B cu o întrebare și cauți răspunsul din om în om. Urci blocul până pe terasă, apoi străbați cartierul până la capătul liniei de tramvai și intri în Instituție, până la camera 13. De acolo te întorci acasă cu trenul de noapte. În tunel, o tură, nu se vede ce pregătesc inamicii.</p>
+<p><b>Harta:</b> mergi din oprire în oprire, doar pe drumurile desenate. Cele luminate sunt la un pas. Ține apăsat pe o oprire ca să vezi unde poți ajunge de acolo.</p>
 <p><b>Cursa zilei:</b> un singur act, același pentru toți, cu o regulă nouă în fiecare zi. Contează prima încercare, iar rezultatul îl poți trimite prietenilor.</p><p><b>Lupta:</b> în fiecare tură ai 3 energie și tragi 5 cărți. Numărul din colț e costul. Trage cartea spre inamic sau apas-o de două ori.</p>
 <p><b>Semnul de deasupra inamicului</b> arată ce va face: o stea roșie cu un număr înseamnă atac. Dacă nu lovești tu primul, apără-te.</p>
 <p><b>PV</b> sunt punctele tale de viață. Nu se refac singure între lupte.</p>
@@ -200,26 +201,70 @@ function curseNoua(cine = 'radu', nivel = 'normal', treapta = 0) {
   salveaza(); ecranHarta();
 }
 const liber = (r, c) => S.et === -1 ? r === 0 : r === S.et + 1 && S.harta[S.et][S.col].l.includes(c);
+// geometria hărții, în procente din lățimea și înălțimea drumurilor
+const HX = c => c * 20 + 10, HY = r => (NR - 1 - r + .5) / NR * 100;
+const curba = (r, c, d) => r < 0 ? [50, 104, 50, 101, HX(d), 100, HX(d), HY(0)] : r === NR - 1 ? [HX(c), HY(r), HX(c), 1, 50, 3, 50, 0] : [HX(c), HY(r), HX(c), HY(r) - 4, HX(d), HY(r + 1) + 4, HX(d), HY(r + 1)];
+const peCurba = (q, t) => { const u = 1 - t, f = i => u * u * u * q[i] + 3 * u * u * t * q[i + 2] + 3 * u * t * t * q[i + 4] + t * t * t * q[i + 6]; return [f(0), f(1)]; };
+// toate opririle și drumurile la care mai poți ajunge pornind dintr-un loc
+function deAici(r, c) {
+  const nod = new Set([r + '.' + c]), dr = new Set(); let rand = [c];
+  for (let q = r; q < NR - 1; q++) { const urm = new Set(); rand.forEach(a => S.harta[q][a].l.forEach(d => { dr.add(q + '.' + a + '.' + d); nod.add(q + 1 + '.' + d); urm.add(d); })); rand = [...urm]; }
+  rand.forEach(a => dr.add(NR - 1 + '.' + a + '.b')); return { nod, dr };
+}
+const CAMERE = 8; // primele opt sunt locuite, ultimele patru sunt holuri, puse în spatele opririlor
+const camera = (r, c, nod) => { const k = nod ? CAMERE + (r + c * 3) % 4 : (r * 3 + c * 5) % CAMERE; return `<i class="cam"><i style="background-position:${k % 4 / 3 * 100}% ${Math.floor(k / 4) / 2 * 100}%"></i></i>`; };
 function ecranHarta() {
   C = null; S.cur = null; salveaza(); bara(); ascundeTip();
-  let rows = '', nod = '', lin = ''; const a2 = act() === 2, a3 = act() === 3, a4 = act() === 4;
-  const y = r => (NR - 1 - r + .5) / NR * 100, x = c => c * 20 + 10, facut = (r, c) => S.drum[r] === c;
+  let rows = '', nod = '', lin = ''; const a1 = act() === 1, a2 = act() === 2, a3 = act() === 3, a4 = act() === 4;
+  const facut = (r, c) => S.drum[r] === c, inca = S.et >= 0 ? deAici(S.et, S.col) : null;
+  const drum = (r, c, d, sef) => { const f = !sef && facut(r, c) && facut(r + 1, d), k = r + '.' + c + '.' + (sef ? 'b' : d), stins = !f && inca && !inca.dr.has(k), q = curba(r, c, d), p = `<path d="M${q[0]} ${q[1]}C${q.slice(2).join(' ')}"`;
+    const st = a1 ? [['#17100b', 21], [f ? '#d8452f' : '#d9a765', 15], [f ? '#8f2418' : '#94602f', 15, '3 6']] : [['#17100b', 13], [f ? '#c8402a' : sef ? '#ffcf24' : '#c08f2c', 8], ...a2 ? [['#1b1f22', 5]] : []];
+    if (f) st.push(['#fff0cf', a1 ? 5 : 3, '5 11']); // urme de pași
+    lin += `<g data-dr="${k}"${stins ? ' class="stins"' : ''}>${st.map(([co, w, l]) => `${p} stroke="${co}" stroke-width="${w}"${l ? ` stroke-dasharray="${l}"` : ''}/>`).join('')}</g>`; };
   for (let r = NR - 1; r >= 0; r--) {
-    rows += `<div class="rd"><span>${a2 || a3 || a4 ? r + 1 : r || 'P'}</span>${[0, 1, 2, 3, 4].map(c => { const k = (r * 7 + c * 5 + (r * c) % 3) % 6; return `<i class="fer">${a2 ? (r + c * 2) % 3 ? ob('w_u' + k) : '' : ob('w_f' + k)}</i>`; }).join('')}</div>`;
+    rows += `<div class="rd"><span>${a2 || a3 || a4 ? r + 1 : r || 'P'}</span>${[0, 1, 2, 3, 4].map(c => { if (a1) return camera(r, c, S.harta[r][c]); const k = (r * 7 + c * 5 + (r * c) % 3) % 6; return `<i class="fer">${a2 ? (r + c * 2) % 3 ? ob('w_u' + k) : '' : ob('w_f' + k)}</i>`; }).join('')}</div>`;
     S.harta[r].forEach((n, c) => {
       if (!n) return;
-      if (r < NR - 1) n.l.forEach(d => { const f = facut(r, c) && facut(r + 1, d); lin += `<path d="M${x(c)} ${y(r)}C${x(c)} ${y(r) - 4} ${x(d)} ${y(r + 1) + 4} ${x(d)} ${y(r + 1)}" stroke="#17100b" stroke-width="13"/><path d="M${x(c)} ${y(r)}C${x(c)} ${y(r) - 4} ${x(d)} ${y(r + 1) + 4} ${x(d)} ${y(r + 1)}" stroke="${f ? '#c8402a' : '#c08f2c'}" stroke-width="8"/>`; });
-      else lin += `<path d="M${x(c)} ${y(r)}C${x(c)} 1 50 3 50 0" stroke="#17100b" stroke-width="13"/><path d="M${x(c)} ${y(r)}C${x(c)} 1 50 3 50 0" stroke="#ffcf24" stroke-width="8"/>`;
-      const l = liber(r, c), g = r <= S.et;
-      nod += `<button class="nod ${l ? 'liber' : g ? 'gata' : ''} ${facut(r, c) ? 'aici' : ''}" data-r="${r}" data-c="${c}" ${l ? '' : 'disabled'} style="left:calc(var(--st) + (100% - var(--st)) * ${x(c) / 100});top:${y(r)}%" aria-label="${NUME_NOD[n.t]}, ${locul(r).toLowerCase()}" data-tip="${NUME_NOD[n.t]}|${{ L: 'Lei și o carte nouă.', E: 'Inamic puternic. Lasă în urmă un obiect.', P: 'Recuperezi viață sau îmbunătățești o carte.', M: 'Cărți, obiecte și poțiuni pe lei.', I: 'Se poate întâmpla orice.', C: 'Un obiect pe gratis.' }[n.t]}">${simb(SIMB_NOD[n.t])}</button>`;
+      if (r < NR - 1) n.l.forEach(d => drum(r, c, d)); else drum(r, c, 0, 1);
+      const l = liber(r, c), g = r <= S.et, st = !l && !facut(r, c) && (g || inca && !inca.nod.has(r + '.' + c));
+      nod += `<button class="nod ${l ? 'liber' : g ? 'gata' : ''} ${facut(r, c) ? 'aici' : ''} ${st ? 'stins' : ''}" data-r="${r}" data-c="${c}" ${l ? '' : 'aria-disabled="true" tabindex="-1"'} style="left:calc(var(--st) + (100% - var(--st)) * ${HX(c) / 100});top:${HY(r)}%" aria-label="${NUME_NOD[n.t]}, ${locul(r).toLowerCase()}" data-tip="${NUME_NOD[n.t]}|${{ L: 'Lei și o carte nouă.', E: 'Inamic puternic. Lasă în urmă un obiect.', P: 'Recuperezi viață sau îmbunătățești o carte.', M: 'Cărți, obiecte și poțiuni pe lei.', I: 'Se poate întâmpla orice.', C: 'Un obiect pe gratis.' }[n.t]}">${a1 ? `<img src="img/h_o_${n.t}.webp" alt="" draggable="false">` : ''}${simb(SIMB_NOD[n.t])}</button>`;
     });
   }
   const bl = S.et === NR - 1;
-  if (a2) lin += lin.replace(/#17100b/g, '#0000').replace(/stroke="#(?:c08f2c|c8402a)" stroke-width="8"/g, 'stroke="#1b1f22" stroke-width="5"');
-  app.innerHTML = `<div class="map ${a2 ? 'a2' : a3 ? 'a3' : a4 ? 'a4' : ''}"><div class="bloc" style="--st:${innerWidth > 640 ? 58 : 34}px"><div class="acop"></div><button class="bossn ${bl ? 'liber' : ''}" ${bl ? '' : 'disabled'} data-boss data-tip="${INAMICI[S.boss].n}|Te așteaptă ${a4 ? S.boss === 'intarziere' ? 'pe ultimul peron' : 'în capul trenului' : a3 ? 'în camera 13' : a2 ? 'la capăt de linie' : 'pe terasă'}." aria-label="Boss: ${INAMICI[S.boss].n}">${SPR[S.boss]}</button>${rows}<svg class="tv" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">${lin.replace(/<path/g, '<path vector-effect="non-scaling-stroke"')}</svg>${nod}<div class="intr"><i></i></div></div><div class="leg">${S.zi ? `<button class="zir" data-tip="${REGULI[S.regula].join('|')}"><b>Cursa zilei:</b> ${REGULI[S.regula][0]}</button>` : ''}${Object.keys(SIMB_NOD).map(k => `<span>${simb(SIMB_NOD[k])}${NUME_NOD[k]}</span>`).join('')}</div></div>`;
+  app.innerHTML = `<div class="map ${a1 ? 'a1' : a2 ? 'a2' : a3 ? 'a3' : 'a4'}"><div class="bloc" style="--st:${innerWidth > 640 ? 58 : 34}px"><div class="acop"></div><button class="bossn ${bl ? 'liber' : ''}" ${bl ? '' : 'disabled'} data-boss data-tip="${INAMICI[S.boss].n}|Te așteaptă ${a4 ? S.boss === 'intarziere' ? 'pe ultimul peron' : 'în capul trenului' : a3 ? 'în camera 13' : a2 ? 'la capăt de linie' : 'pe terasă'}." aria-label="Boss: ${INAMICI[S.boss].n}">${SPR[S.boss]}</button>${rows}<svg class="tv" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">${lin.replace(/<path/g, '<path vector-effect="non-scaling-stroke"')}</svg>${nod}<div class="intr"><i></i></div><div class="omul" aria-hidden="true"><span>${SPR[S.erou]}</span></div></div><div class="leg">${S.zi ? `<button class="zir" data-tip="${REGULI[S.regula].join('|')}"><b>Cursa zilei:</b> ${REGULI[S.regula][0]}</button>` : ''}${Object.keys(SIMB_NOD).map(k => `<span>${simb(SIMB_NOD[k])}${NUME_NOD[k]}</span>`).join('')}</div></div>`;
   const m = $('.map'), tinta = bl ? 0 : m.scrollHeight - m.clientHeight - Math.max(0, S.et - 1) * 104; m.scrollTop = tinta;
-  app.querySelectorAll('.nod.liber').forEach(b => b.onclick = () => intra(+b.dataset.r, +b.dataset.c));
-  if (bl) $('.bossn').onclick = () => { S.et = NR; S.cur = { t: 'lupta', inam: [S.boss], fel: 'boss' }; SUN.pas(); reia(); };
+  asazaOmul(S.et < 0 ? [50, 104] : [HX(S.col), HY(S.et)]);
+  app.querySelectorAll('.nod.liber').forEach(b => b.onclick = () => { if (!lung) mergi(+b.dataset.c, () => intra(+b.dataset.r, +b.dataset.c)); });
+  if (bl) $('.bossn').onclick = () => mergi(0, () => { S.et = NR; S.cur = { t: 'lupta', inam: [S.boss], fel: 'boss' }; SUN.pas(); reia(); });
+  trasee($('.bloc'));
+}
+// omulețul: stă la oprirea ta și merge pe drum până la următoarea
+function asazaOmul([x, y]) { const o = $('.omul'); if (!o) return; const st = parseFloat($('.bloc').style.getPropertyValue('--st')); o.style.left = `calc(${st}px + (100% - ${st}px) * ${x / 100})`; o.style.top = y + '%'; }
+let peDrum = null;
+function mergi(d, apoi) {
+  if (peDrum) return; if (RAPID || matchMedia('(prefers-reduced-motion:reduce)').matches) return apoi();
+  const q = curba(S.et, S.col, d), o = $('.omul'), m = $('.map'), dur = 950, t0 = performance.now(), b = $('.bloc'), s0 = m.scrollTop, dy = (q[7] - q[1]) / 100 * b.clientHeight, s1 = Math.max(0, Math.min(m.scrollHeight - m.clientHeight, s0 + (S.et < 0 ? 0 : dy)));
+  let pas = 0; ascundeTip(); aprinde(null); m.classList.add('merge'); o.classList.add('merge'); o.classList.toggle('stg', q[6] < q[0] - 1);
+  const gata_ = () => { if (!peDrum) return; cancelAnimationFrame(peDrum.id); clearTimeout(peDrum.plasa); removeEventListener('pointerdown', gata_, true); peDrum = null; if (o.isConnected) apoi(); };
+  const cadru = t => { if (!peDrum) return; if (!o.isConnected) return gata_(); const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; asazaOmul(peCurba(q, e)); m.scrollTop = s0 + (s1 - s0) * e; const p = Math.floor(k * 4); if (p > pas && p < 4) { pas = p; SUN.pas(); } if (k >= 1) return gata_(); peDrum.id = requestAnimationFrame(cadru); };
+  peDrum = { id: requestAnimationFrame(cadru), plasa: setTimeout(gata_, dur + 500) }; // plasa: dacă pagina e ascunsă, cadrele se opresc
+  setTimeout(() => peDrum && addEventListener('pointerdown', gata_, true), 0);
+}
+// ții apăsat pe o oprire (sau treci cu mausul peste ea): se aprind drumurile care pornesc de acolo
+let lung = false;
+function aprinde(n) {
+  const b = $('.bloc'); if (!b) return; b.classList.toggle('arata', !!n); const v = n && deAici(+n.dataset.r, +n.dataset.c);
+  b.querySelectorAll('.nod').forEach(x => x.classList.toggle('on', !!v && v.nod.has(x.dataset.r + '.' + x.dataset.c))); b.querySelectorAll('g[data-dr]').forEach(x => x.classList.toggle('on', !!v && v.dr.has(x.dataset.dr)));
+}
+function trasee(b) {
+  let ceas = 0, x0 = 0, y0 = 0; const stop = () => { clearTimeout(ceas); if (lung) { aprinde(null); ascundeTip(); setTimeout(() => lung = false, 60); } };
+  b.addEventListener('pointerdown', e => { const n = e.target.closest('.nod'); lung = false; if (!n || peDrum || e.pointerType === 'mouse') return; x0 = e.clientX; y0 = e.clientY; ceas = setTimeout(() => { lung = true; aprinde(n); arataTip(n); }, 380); });
+  b.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 12 && !lung) clearTimeout(ceas); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop));
+  b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') aprinde(null); });
+  b.addEventListener('contextmenu', e => { if (e.target.closest('.nod')) e.preventDefault(); });
+  b.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !peDrum) aprinde(e.target.closest('.nod')); });
+  b.addEventListener('focusin', e => { if (e.target.matches('.nod:focus-visible')) aprinde(e.target); }); b.addEventListener('focusout', () => aprinde(null));
 }
 function intra(r, c) {
   semana(`nod${r}.${c}`);

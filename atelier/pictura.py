@@ -196,6 +196,13 @@ def moale(k,L):
 if 'n' in what and not (len(sys.argv)<3 and 0):
     for k,L in M['LUM2'].items():
         if len(sys.argv)<3 or ',' not in sys.argv[-1] or k in sys.argv[-1].split(','):moale(k,L)
+if 'h' in what: # harta: camerele umplu tot tabloul, restul sunt decupaje cu tuș
+    for f in sorted(os.listdir('raw')):
+        if not f.startswith('h_'):continue
+        k=f[:-4];im=citeste(k)
+        if k.startswith('h_camere'):
+            im=cv2.copyMakeBorder(im,40,40,40,40,cv2.BORDER_REPLICATE);o=lut(im,13,.7,.0,1)[40:-40,40:-40,:3];scrie(k,cv2.resize(o,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA) if o.shape[1]>2400 else cv2.resize(o,None,fx=.75,fy=.75,interpolation=cv2.INTER_AREA),82)
+        else:o=lut(pad(im,8),13,.75,.05,3);scrie(k,o if o.shape[1]>1000 else cv2.resize(o,None,fx=.75,fy=.75,interpolation=cv2.INTER_AREA),86)
 if 'm' in what:
     for f in sorted(os.listdir('raw')):
         if f.startswith('m_'):

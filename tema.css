@@ -175,3 +175,26 @@ h1,h2,.b,.btn{font-family:var(--h1);font-weight:800}
 @media(prefers-reduced-motion:reduce){.card.r3 .art::before{display:none}}
 .mini i:has(span+span){font-size:13px;gap:1px}.mini i:has(span+span) .ob.s{width:15px;height:15px}
 .mini i.lat:has(span+span){font-size:12px;gap:0;letter-spacing:-.03em}.mini i.lat .ob.s{width:13px;height:13px}
+
+/* ---------- harta: omulețul, traseele și blocul în secțiune ---------- */
+.nod[aria-disabled]{cursor:default}.nod{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.bloc g.stins{opacity:.32}.nod.stins{opacity:.5}.bloc.arata g:not(.on){opacity:.16}.bloc.arata .nod:not(.on){opacity:.35}.bloc.arata .nod.on{opacity:1;filter:none}.bloc.arata g.on{opacity:1}
+.omul{position:absolute;z-index:4;width:0;height:0;pointer-events:none}.omul span{display:block}.omul>span{position:absolute;left:-62px;bottom:-36px;width:66px;height:70px;filter:drop-shadow(0 3px 2px #0009)}.omul::before{content:"";position:absolute;left:-50px;top:30px;width:42px;height:10px;border-radius:50%;background:#0007}
+.omul.merge>span{animation:pasi .24s ease-in-out infinite alternate}.omul.merge.stg .sp{transform:scaleX(-1)}@keyframes pasi{from{transform:rotate(-5deg)}to{transform:translateY(-7px) rotate(5deg)}}
+.map.merge .nod{animation:none}.map.merge{overflow:hidden}
+.map.a1{background-image:linear-gradient(#1a14304d,#1a14304d),url(img/d_terasa.webp)}
+.a1 .bloc{background:#5a4664;border-color:#a88ab0;border-width:0 9px;box-shadow:0 0 60px #000a;margin-top:216px;margin-bottom:110px}
+.a1 .acop{left:-23px;right:-23px;top:auto;bottom:100%;height:auto;aspect-ratio:1312/276;margin-bottom:-6px;background:url(img/h_terasa.webp) center bottom/100% 100% no-repeat;box-shadow:none}
+.a1 .bossn{z-index:1}.a1 .rd{border-top:7px solid #6b5274;height:104px}.a1 .rd:nth-of-type(1){border-top-color:#a88ab0}
+.a1 .rd>span{justify-self:center;display:grid;place-items:center;width:40px;height:40px;border-radius:7px;background:#2456a8;border:3px solid #fff;box-shadow:0 0 0 2px #17100b,0 3px 5px #0008;color:#fff;font-size:22px;text-shadow:none}
+.cam{position:relative;overflow:hidden;border-left:4px solid #6b5274;height:97px;display:block}.cam i{position:absolute;left:50%;top:0;width:112px;height:97px;margin-left:-56px;background:url(img/h_camere.webp) 0 0/400% 300%}
+.a1 .nod{width:68px;height:84px;margin:-39px -34px;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;animation:none}.a1 .nod img{display:block;width:100%;height:100%;object-fit:contain;position:relative}
+.a1 .nod .ob.s{position:absolute;right:-7px;top:-7px;width:29px;height:29px;border-radius:50%;background-color:#f0e0b4;box-shadow:0 0 0 2.5px #17100b}
+.a1 .nod::before{content:"";position:absolute;inset:-9px;border-radius:14px;opacity:0;background:#ffcf4a;box-shadow:0 0 22px 8px #ffb83c}.a1 .nod.liber::before,.a1 .arata .nod.on::before{opacity:1}.a1 .nod.liber::before{animation:luceste .8s ease-in-out infinite alternate}@keyframes luceste{from{opacity:.5}to{opacity:1}}
+.a1 .nod:not(.liber):not(.gata) img{filter:brightness(.82) saturate(.85)}.a1 .nod.gata{background:none}.a1 .nod.gata img{filter:grayscale(.65) brightness(.6)}.a1 .nod.aici{background:none}.a1 .nod.aici img{filter:brightness(.8)}.a1 .nod.gata .ob{opacity:1}.a1 .nod.gata .ob.s{display:none}.a1 .nod.stins{opacity:.62}
+.a1 .nod.liber:hover{transform:scale(1.1)}
+.a1 .intr{left:-23px;right:-23px;height:auto;aspect-ratio:1256/236;margin-top:-5px;background:url(img/h_intrare.webp) center/100% 100% no-repeat}.a1 .intr i{display:none}
+@media(max-width:640px){.a1 .bloc{border-width:0 6px;margin-top:206px;margin-bottom:84px}.a1 .acop,.a1 .intr{left:-20px;right:-20px}.a1 .nod{width:54px;height:70px;margin:-32px -27px}.a1 .nod .ob.s{width:25px;height:25px;right:-5px}.a1 .rd>span{width:28px;height:30px;font-size:17px;border-width:2px}.omul>span{left:-49px;bottom:-34px;width:52px;height:58px}.omul::before{left:-40px;width:34px;top:29px}}
+.omul>span{left:-96px;bottom:-40px;width:124px;height:124px}.omul::before{left:-58px;top:33px;width:50px}
+.a1 .nod::before{inset:-6px;box-shadow:0 0 16px 5px #ffb83c}.a1 .nod.liber{z-index:2}.a1 .nod:not(.liber){z-index:3}
+@media(max-width:640px){.omul>span{left:-74px;bottom:-37px;width:98px;height:98px}.omul::before{left:-44px;top:30px;width:38px}.a1 .nod::before{inset:-4px;box-shadow:0 0 9px 3px #ffb83c}}
