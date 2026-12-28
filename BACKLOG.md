@@ -29,7 +29,7 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 
 ### 2. Echilibru
 - [ ] Administratorul: l-am slăbit puțin (152 PV). Așteptăm părerea unor jucători adevărați.
-- [ ] Mirela câștigă mai rar decât Radu și Tanti Veta la „Pe bune”
+- [x] Mirela câștiga mai rar decât Radu și Tanti Veta la „Pe bune”: acum primește 5 Apărare când sare siguranța
 - [ ] Treptele 1–10: de verificat cu oameni care chiar ajung acolo
 
 ### 3. Motive să revii

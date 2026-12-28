@@ -112,7 +112,7 @@ function htmlCarte(c, extra = '', tag = 'button') {
   const k = CARTI[c.id], q = cost(c), b = k.c;
   return `<${tag} class="card ${k.t} r${k.r} ${c.u ? 'plus' : ''} ${extra.cls || ''}" ${extra.at || ''}><span class="cost ${typeof q === 'number' && q < b ? 'jos' : q === '–' ? 'nu' : ''}">${q}</span><span class="nm">${k.n}</span><span class="art">${artaCarte(c.id)}</span><span class="tp">${TIPURI[k.t]}${k.r > 0 && k.r < 4 ? ', ' + RARIT[k.r] : ''}</span><span class="ds"><span>${descriere(c)}</span></span>${extra.mini ? peScurt(c) : ''}${c.u ? '<i class="stea"></i>' : ''}</${tag}>`;
 }
-const cuvinte = c => { const t = CARTI[c.id].d, o = []; for (const s of ['camara', 'comanda', 'tens', 'sacose', 'expus', 'molesit', 'barfa', 'nervi']) if (new RegExp({ camara: 'Cămar', comanda: 'deoparte', tens: 'Tensiun', sacose: 'Sacoș', expus: 'Expus', molesit: 'Moleșit', barfa: 'Bârf', nervi: 'Nerv' }[s]).test(t)) o.push(`<b>${STARI[s][0]}:</b> ${{ camara: 'oprește daune după Apărare și nu dispare.', comanda: 'cărțile puse deoparte așteaptă „Livrare completă”.', tens: 'la 10 sare siguranța: îi lovește pe toți cu atât plus 5 și îți dă 1 energie.', sacose: 'fiecare îți dă 1 Apărare la finalul turei.', expus: '+50% daune primite din atacuri.', molesit: '−25% daune date.', barfa: 'pierde atâta viață la începutul turei, apoi scade cu 1.', nervi: 'daune în plus la fiecare lovitură.' }[s]}`); if (/consumă/.test(t)) o.push('<b>Se consumă:</b> o folosești o singură dată pe luptă.'); return o.join(' '); };
+const cuvinte = c => { const t = CARTI[c.id].d, o = []; for (const s of ['camara', 'comanda', 'tens', 'sacose', 'expus', 'molesit', 'barfa', 'nervi']) if (new RegExp({ camara: 'Cămar', comanda: 'deoparte', tens: 'Tensiun', sacose: 'Sacoș', expus: 'Expus', molesit: 'Moleșit', barfa: 'Bârf', nervi: 'Nerv' }[s]).test(t)) o.push(`<b>${STARI[s][0]}:</b> ${{ camara: 'oprește daune după Apărare și nu dispare.', comanda: 'cărțile puse deoparte așteaptă „Livrare completă”.', tens: 'la 10 sare siguranța: îi lovește pe toți cu atât plus 5 și îți dă 1 energie și 5 Apărare.', sacose: 'fiecare îți dă 1 Apărare la finalul turei.', expus: '+50% daune primite din atacuri.', molesit: '−25% daune date.', barfa: 'pierde atâta viață la începutul turei, apoi scade cu 1.', nervi: 'daune în plus la fiecare lovitură.' }[s]}`); if (/consumă/.test(t)) o.push('<b>Se consumă:</b> o folosești o singură dată pe luptă.'); return o.join(' '); };
 
 /* ---------- Bara de sus ---------- */
 function bara() {
@@ -477,11 +477,11 @@ function livrare(t, care) {
     if (k.t === 'putere') { if (are('bibelou')) trage(1); } else (k.cons ? C.cons : C.dec).push(c);
   }); INT = i0;
 }
-// Mirela: toată Tensiunea lovește toți inamicii
+// Mirela: toată Tensiunea lovește toți inamicii, iar ea primește 1 energie și 5 Apărare
 function sareSiguranta(g) {
   if (!C.st.tens) return; const n = (C.st.tens + 5) * (C.st.trifazic ? 2 : 1); delete C.st.tens; if (!RAPID) { anim($('.stage'), 'fulgera', 420); ton(1400, .1, 'sawtooth', .07, 90); ton(70, .3, 'square', .09, 40, .05); }
   pluteste('eu', 'Sare siguranța!', '#8fe6ff', 2); const i0 = INT, f0 = FEL; if (!RAPID) { FEL = 'arunca'; C.imp = performance.now() + INT + 170; } vii().forEach(e => { arunca('fulger', $('.er'), e.el, INT, 170); if (!RAPID) INT = i0 + 170; if (C.st.led) g.stE(e, 'expus', C.st.led); raneste(e, n); INT = i0; }); FEL = f0;
-  C.e++; if (C.st.impam) g.blkFix(C.st.impam); if (C.st.tablou) trage(C.st.tablou); else C.dec.push(noua({ id: 'arsa' }));
+  C.e++; g.blkFix(5 + (C.st.impam || 0)); if (C.st.tablou) trage(C.st.tablou); else C.dec.push(noua({ id: 'arsa' }));
 }
 // Supracontrolorul: plătești sau rămâi fără o carte până la finalul luptei
 function controlBilet() {
