@@ -107,7 +107,7 @@ if 's' in what:
     for f in sorted(os.listdir('raw')):
         if f[:2]!='s_' or (len(sys.argv)>2 and not re.search(sys.argv[2],f)):continue
         k=f[2:-4];o=lut(pad(citeste('s_'+k),36))
-        if k.endswith('_c'): # clipit: rămâne doar petecul de la ochi, așezat peste poziția de bază
+        if k.endswith('_c') and k!='smecher_c': # clipit: rămâne doar petecul de la ochi, așezat peste poziția de bază
             df=pad((np.abs(citeste('s_'+k).astype(np.int16)-citeste('s_'+k[:-2]).astype(np.int16)).max(2)>10).astype(np.uint8)[...,None].repeat(4,2)*255,36)[...,0]
             m=cv2.GaussianBlur(cv2.dilate(df,np.ones((15,15),np.uint8)),(0,0),3).astype(np.float32)/255;o[...,3]=(o[...,3]*m).astype(np.uint8)
         o=o[:36+int(373*3.2)];scrie(k,cv2.resize(o,None,fx=.46,fy=.46,interpolation=cv2.INTER_AREA),90)

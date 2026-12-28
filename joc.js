@@ -398,7 +398,7 @@ function sare(el, dir, dur = 470, dist = 0) {
   const s = el?.querySelector('.spr'); if (!s || RAPID) return; const w = s.offsetWidth, d = Math.min(150, dist || w * .3) * dir;
   if (fara()) return anim(el, 'sar', dur);
   s.animate([{ transform: 'none' }, { transform: `translateX(${-dir * w * .09}px) rotate(${-dir * 5}deg) scale(1.03,.96)`, offset: .2, easing: 'cubic-bezier(.5,0,.9,.4)' }, { transform: `translateX(${d}px) rotate(${dir * 4}deg) scale(1.05,.98)`, offset: .4 }, { transform: `translateX(${d * .92}px) rotate(${dir * 2}deg)`, offset: .62, easing: 'ease-in-out' }, { transform: 'none' }], { duration: dur });
-  if (s.querySelector('.p_v')) anim(el, 'av', dur * .26); setTimeout(() => anim(el, 'sar', dur * .52), dur * .2);
+  if (s.querySelector('.p_v')) anim(el, 'avant', dur * .26); setTimeout(() => anim(el, 'sar', dur * .52), dur * .2);
 }
 function recul(el, dir, n = 5) {
   if (!el || RAPID) return; anim(el, 'lov', 400); const s = el.querySelector('.spr'); if (!s || fara()) return; const k = dir * Math.min(46, 12 + n * 1.3), g = dir * Math.min(13, 3 + n * .35);

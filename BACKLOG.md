@@ -25,7 +25,7 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 - [x] Harta: blocul în secțiune, omulețul care merge, traseele aprinse la apăsare lungă
 - [x] Harta: cartierul, Instituția și trenul (câmpul trece pe lângă tren după plecare)
 - [x] Eroii: clipesc, își iau avânt, se apără, obosesc, se bucură, se plictisesc. Patru Clandestini diferiți
-- [ ] Ceilalți inamici: clipit și avânt
+- [x] Toți inamicii: clipit și avânt (șmecherul își ridică ochelarii)
 
 ### 2. Echilibru
 - [ ] Administratorul: l-am slăbit puțin (152 PV). Așteptăm părerea unor jucători adevărați.
@@ -40,7 +40,7 @@ Ce urmează, în ordinea propusă. Se bifează pe măsură ce intră în joc.
 - [ ] 3–4 oameni joacă fără explicații. Notăm unde se opresc și ce întreabă.
 
 ### 5. Finisaje la animații
-- [ ] Poziții desenate intermediare (acum mișcarea leagă trei poziții)
+- [x] Poziții desenate intermediare: avântul dinaintea loviturii
 - [ ] Sunet propriu pentru fiecare fel de lovitură
 
 ### 6. Șefi de rezervă

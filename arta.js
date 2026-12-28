@@ -11,8 +11,8 @@ const PERS = ['radu', 'clandestin', 'curentul', 'sandu', 'ceapa', 'difuzor', 'na
 const poza = (k, s = '') => `<img class="p${s}" src="img/${k}${s}.webp" alt="" draggable="false">`;
 const SPR = Object.fromEntries(PERS.map(k => [k, `<span class="sp ${k}">${poza(k)}</span>`]));
 // poziții în plus: _c clipește (doar petecul de la ochi), _v își ia avânt, iar eroii și _b se apără, _o obosit, _w se bucură, _p se plictisește
-const POZITII = { radu: 'cvbowp', veta: 'cvbowp', mirela: 'cvbowp', clandestin: 'c', clandestin2: 'c', clandestin3: 'c', clandestin4: 'c' };
-const luptator = (k, v = 0) => { const n = k + (v ? v + 1 : ''), im = q => `<img class="pz p${q}" src="img/${n}${q}.webp" alt="" draggable="false">`; return `<span class="umb" aria-hidden="true">${poza(n)}</span><span class="sp ${k}" style="--cl:${(3.4 + Math.random() * 2.8).toFixed(2)}s">${im('')}${im('_a')}${im('_l')}${[...POZITII[n] || ''].map(q => im('_' + q)).join('')}</span>`; };
+const EROII = ['radu', 'veta', 'mirela'], NECLIPIT = ['sforaitor', 'tanti'], POZITII = n => EROII.includes(n) ? 'cvbowp' : NECLIPIT.includes(n) ? 'v' : 'cv'; // cine n-are ochi de închis
+const luptator = (k, v = 0) => { const n = k + (v ? v + 1 : ''), im = q => `<img class="pz p${q}" src="img/${n}${q}.webp" alt="" draggable="false">`; return `<span class="umb" aria-hidden="true">${poza(n)}</span><span class="sp ${k}" style="--cl:${(3.4 + Math.random() * 2.8).toFixed(2)}s">${im('')}${im('_a')}${im('_l')}${[...POZITII(n)].map(q => im('_' + q)).join('')}</span>`; };
 // Decorurile vechi sunt o singură poză. Scenele noi (SCENE) au și lucruri mici care se mișcă, așezate în coordonatele desenului de 1600×900.
 const mis = (n, x, y, w, h, cls = '', st = '', poza_ = 1) => `<i class="mi ${cls}" style="left:${x / 16}%;top:${y / 9}%;width:${w / 16}%;height:${h / 9}%;${poza_ ? `background-image:url(img/m_${n}.webp);` : ''}${st}"></i>`;
 const lum = (x, y, w, h, c, cls, d = 0, st = '') => mis('', x, y, w, h, cls, `background:${c};animation-delay:-${d}s;${st}`, 0);
